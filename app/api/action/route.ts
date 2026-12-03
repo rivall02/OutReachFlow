@@ -34,6 +34,12 @@ export async function POST(request:NextRequest) {
       const parsed=batchInput.parse(input.data);
       const unique=new Set<string>();
       for(const item of parsed.institutions) {const key=item.name.toLocaleLowerCase();if(unique.has(key)) return error(`Duplikat instansi: ${item.name}`);unique.add(key);}
+      if(!input.data.allowPreviouslyContacted) {
+        for(const item of parsed.institutions) {
+          const previous=db.prepare('SELECT institutions.id FROM institutions JOIN batches ON batches.id=institutions.batch_id WHERE batches.user_id=? AND institutions.message_id IS NOT NULL AND (LOWER(institutions.name)=? OR (institutions.email IS NOT NULL AND LOWER(institutions.email)=?)) LIMIT 1').get(user.id,item.name.toLowerCase(),item.email.toLowerCase());
+          if(previous) return error(`${item.name} pernah dihubungi. Centang izin menghubungi ulang sebelum menyimpan batch ini.`);
+        }
+      }
       const html=sanitizeHtml(parsed.bodyHtml,{allowedTags:['p','br','strong','b','em','i','ul','ol','li','a','div','span'],allowedAttributes:{a:['href','target'],span:['style']},allowedStyles:{span:{'color':[/^#[0-9a-fA-F]{6}$/]}},allowedSchemes:['https','mailto']});
       const settings=db.prepare('SELECT * FROM settings WHERE user_id=?').get(user.id) as {folder_id:string|null;sheet_id:string|null;sheet_tab:string|null;name_column:string;link_column:string};
       const bid=id();
@@ -75,6 +81,14 @@ export async function POST(request:NextRequest) {
     if(action==='start') {
       if(batch.state!=='draft' && batch.state!=='paused') return error('Batch tidak dapat dimulai dari status ini.');
       if(batch.mode==='live' && (!batch.folder_id||!batch.sheet_id||!batch.sheet_tab)) return error('Atur Drive dan Sheets sebelum memulai batch nyata.');
+      if(batch.mode==='live') {
+        const auth=await googleClient(user);
+        const [folderCheck,sheetCheck]=await Promise.all([
+          google.drive({version:'v3',auth}).files.get({fileId:batch.folder_id!,fields:'id,mimeType,capabilities(canAddChildren)'}),
+          google.sheets({version:'v4',auth}).spreadsheets.get({spreadsheetId:batch.sheet_id!,fields:'sheets(properties(title))'})
+        ]);
+        if(!folderCheck.data.capabilities?.canAddChildren || !sheetCheck.data.sheets?.some(x=>x.properties?.title===batch.sheet_tab)) return error('Folder Drive atau tab Sheets pada snapshot batch tidak tersedia.');
+      }
       const worker=db.prepare('SELECT heartbeat FROM worker WHERE id=1').get() as {heartbeat:string|null};
       if(!worker.heartbeat || Date.now()-Date.parse(worker.heartbeat+'Z')>15000) return error('Worker lokal offline. Jalankan npm run worker terlebih dahulu.');
       if(!db.prepare('SELECT id FROM attachments WHERE batch_id=? LIMIT 1').get(batchId)) return error('Unggah flyer atau lampiran sebelum memulai.');
@@ -83,10 +97,12 @@ export async function POST(request:NextRequest) {
       if(db.prepare("SELECT id FROM batches WHERE user_id=? AND state='running' AND id<>? LIMIT 1").get(user.id,batchId)) return error('Selesaikan atau jeda batch lain terlebih dahulu.');
       db.prepare("UPDATE batches SET state='running' WHERE id=?").run(batchId);
       db.prepare("UPDATE institutions SET status='queued' WHERE batch_id=? AND approved=1 AND status='approved'").run(batchId);
+      db.prepare("UPDATE institutions SET status='skipped' WHERE batch_id=? AND approved=0 AND status NOT IN ('rejected','skipped')").run(batchId);
       log(batchId,null,'running','Automasi dimulai oleh pengguna.');
       return NextResponse.json({ok:true});
     }
     if(action==='pause' || action==='resume' || action==='stop') {
+      if(action==='pause' && batch.state!=='running' || action==='resume' && batch.state!=='paused' || action==='stop' && !['running','paused'].includes(batch.state)) return error('Transisi status batch tidak valid.');
       if(action==='resume') {
         const blocker=db.prepare("SELECT id FROM institutions WHERE batch_id=? AND approved=1 AND status IN ('failed','send_status_unknown') LIMIT 1").get(batchId);
         if(blocker) return error('Selesaikan instansi gagal atau status kirim tidak pasti sebelum melanjutkan.');

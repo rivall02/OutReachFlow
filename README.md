@@ -26,7 +26,7 @@ Di Pengaturan, isi URL folder Drive, URL spreadsheet, nama tab, kolom nama insta
 1. Masuk dengan Google dan lengkapi Pengaturan.
 2. Buat batch, tempel daftar dari spreadsheet atau impor CSV/XLSX. Urutan kolom: nama, media sosial, situs, email.
 3. Isi subjek dan isi email, lalu unggah flyer. Simpan draft.
-4. Jalankan pencarian, periksa sumber, lalu setujui alamat email.
+4. Jalankan pencarian, periksa sumber, lalu setujui alamat email. Jika instansi pernah dikirimi email, izinkan secara eksplisit sebelum menyimpan batch baru.
 5. Mulai automasi. Worker mengirim satu pesan, memverifikasi folder Sent, mengambil screenshot UI Gmail asli, mengunggahnya, mengisi dan memverifikasi baris Sheets, lalu mengambil instansi berikutnya.
 
 Mode simulasi tidak membuat email, bukti, file Drive, atau baris Sheets nyata. Statusnya diberi label `Simulasi selesai`.

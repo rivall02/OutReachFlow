@@ -11,7 +11,9 @@ Fondasi lokal dan alur batch pertama diimplementasikan. Belum siap produksi.
 - Input manual, tempel tabel, impor CSV/XLSX, editor email, lampiran, draft, tinjau penerima, dan persetujuan.
 - Verifikasi akses folder Drive dan tab Sheets; snapshot tujuan pada batch.
 - Discovery dari URL publik dan Brave Search API opsional, ekstraksi alamat, serta pemeriksaan MX.
-- Worker tunggal: Gmail API send → verifikasi Sent → browser Gmail screenshot → Drive → Sheets → verifikasi ulang.
+- Worker tunggal: Gmail API send → verifikasi MIME dan label Sent → browser Gmail screenshot → Drive → Sheets → verifikasi ulang.
+- Pengunci worker, pemeriksaan akun Gmail browser sebelum send, rekonsiliasi status kirim tidak pasti, dan peringatan kontak yang pernah dihubungi.
+- Upload Drive memakai ID yang dicatat sebelum request agar timeout dapat direkonsiliasi tanpa membuat file ganda.
 - Pause, resume, stop, retry tahap gagal, deteksi worker, serta mode simulasi yang diberi label.
 
 ## Belum teruji dengan Google nyata
@@ -42,7 +44,7 @@ SQLite dipilih agar MVP berjalan lokal tanpa kredensial database. Worker long-ru
 - `npm run typecheck`: lulus.
 - `npm run lint`: lulus tanpa temuan.
 - `npm run build`: lulus.
-- `npm test`: 2 tes lulus. Tiga instansi dry-run diproses berurutan tanpa artefak nyata; checkpoint message ID yang sudah ada tidak memicu pengiriman ulang.
+- `npm test`: 3 tes lulus. Tiga instansi dry-run diproses berurutan tanpa artefak nyata; checkpoint message ID yang sudah ada tidak memicu pengiriman ulang; MIME berisi satu penerima, wording, dan lampiran.
 - `npm audit`: 0 kerentanan setelah pembaruan dependency.
 - UI desktop dan ponsel diperiksa melalui screenshot lokal. Pengujian itu memakai sesi lokal sementara yang sudah dihapus.
 - Belum ada pengujian OAuth atau workflow Google nyata.

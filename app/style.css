@@ -6,3 +6,4 @@
 .login{position:relative;grid-template-columns:minmax(0,1fr) minmax(340px,430px);gap:6vw}.login-mark{position:absolute;left:10vw;top:7vw;margin:0}.login-copy{grid-column:1;grid-row:1;padding-top:60px}.login-visual{grid-column:2;grid-row:1}
 @media(max-width:1000px){.login-mark{left:6vw;top:5vw}}
 @media(max-width:700px){.login{display:block}.login-mark{position:static;margin-bottom:70px}.login-copy{padding-top:0}}
+.checkline{display:flex;align-items:flex-start;gap:9px;font-size:12px;font-weight:400;color:var(--muted);line-height:1.4}.checkline input{width:17px;height:17px;min-height:17px;margin:1px 0 0;flex:none}

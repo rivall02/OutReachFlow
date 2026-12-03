@@ -21,10 +21,11 @@ CREATE TABLE IF NOT EXISTS worker (id INTEGER PRIMARY KEY CHECK(id=1), heartbeat
 INSERT OR IGNORE INTO worker(id) VALUES (1);
 `);
 try {db.exec('ALTER TABLE worker ADD COLUMN owner TEXT');} catch {/* Existing database already has the lease column. */}
+try {db.exec('ALTER TABLE institutions ADD COLUMN drive_pending_id TEXT');} catch {/* Existing database already has the upload ID column. */}
 
 export const id = () => crypto.randomUUID();
 export function log(batchId: string | null, institutionId: string | null, stage: string, detail: string) {
   db.prepare('INSERT INTO activity(id,batch_id,institution_id,stage,detail) VALUES(?,?,?,?,?)').run(id(),batchId,institutionId,stage,detail);
 }
-export type Institution = { id:string; batch_id:string; name:string; social:string; website:string|null; email:string|null; source_url:string|null; confidence:string|null; verified:string|null; approved:number; status:string; message_id:string|null; thread_id:string|null; sent_at:string|null; screenshot_path:string|null; drive_file_id:string|null; drive_url:string|null; sheet_row:string|null; error:string|null; checked_sources:string|null };
+export type Institution = { id:string; batch_id:string; name:string; social:string; website:string|null; email:string|null; source_url:string|null; confidence:string|null; verified:string|null; approved:number; status:string; message_id:string|null; thread_id:string|null; sent_at:string|null; screenshot_path:string|null; drive_pending_id:string|null; drive_file_id:string|null; drive_url:string|null; sheet_row:string|null; error:string|null; checked_sources:string|null };
 export type Batch = { id:string; user_id:string; name:string; notes:string; subject:string; body_html:string; body_text:string; state:string; mode:string; folder_id:string|null; sheet_id:string|null; sheet_tab:string|null; name_column:string|null; link_column:string|null };
