@@ -14,6 +14,7 @@ Fondasi lokal dan alur batch pertama diimplementasikan. Belum siap produksi.
 - Worker tunggal: Gmail API send → verifikasi MIME dan label Sent → browser Gmail screenshot → Drive → Sheets → verifikasi ulang.
 - Pengunci worker, pemeriksaan akun Gmail browser sebelum send, rekonsiliasi status kirim tidak pasti, dan peringatan kontak yang pernah dihubungi.
 - Upload Drive memakai ID yang dicatat sebelum request agar timeout dapat direkonsiliasi tanpa membuat file ganda.
+- Worker memuat `.env.local` secara eksplisit melalui `@next/env`.
 - Pause, resume, stop, retry tahap gagal, deteksi worker, serta mode simulasi yang diberi label.
 
 ## Belum teruji dengan Google nyata

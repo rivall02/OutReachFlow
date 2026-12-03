@@ -11,6 +11,8 @@ OutreachFlow mengelola pencarian kontak, persetujuan penerima, pengiriman Gmail 
 5. Jalankan `npm run browser:login` di terminal lain, masuk secara manual ke akun Gmail yang sama, lalu tutup browser tersebut.
 6. Jalankan `npm run worker` di terminal lain selama automasi berlangsung.
 
+Server web dan worker memuat `.env.local` yang sama. Simpan file ini hanya di komputer Anda.
+
 Data SQLite, upload, screenshot, serta profil browser disimpan lokal di direktori yang diabaikan Git.
 
 ## Google Cloud

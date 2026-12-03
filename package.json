@@ -17,6 +17,7 @@
   "license": "ISC",
   "type": "module",
   "dependencies": {
+    "@next/env": "^16.5.0",
     "better-sqlite3": "^13.2.0",
     "exceljs": "^4.4.0",
     "googleapis": "^190.0.0",

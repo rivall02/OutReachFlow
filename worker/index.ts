@@ -2,6 +2,9 @@ import { db, id, log, type Batch, type Institution } from '../lib/db';
 import { sendOne, verifySent, uploadEvidence, reportEvidence, getUser, PreSendError } from './google';
 import { captureGmail, openGmailLogin, verifyBrowserAccount } from './browser';
 import { discover } from '../lib/discovery';
+import nextEnv from '@next/env';
+
+nextEnv.loadEnvConfig(process.cwd());
 
 if(process.argv.includes('--login')) {await openGmailLogin();process.exit(0);}
 const workerId=id();
