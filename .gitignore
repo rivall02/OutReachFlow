@@ -1,0 +1,13 @@
+/node_modules/
+/.next/
+.env
+.env.local
+/data/
+/uploads/
+/evidence/
+/browser-profile/
+*.db*
+*.log
+preview.png
+preview-*.png
+*.tsbuildinfo
