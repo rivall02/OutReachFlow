@@ -17,15 +17,22 @@ Fondasi lokal dan alur batch pertama diimplementasikan. Belum siap produksi.
 - Worker memuat `.env.local` secara eksplisit melalui `@next/env`.
 - Pause, resume, stop, retry tahap gagal, deteksi worker, serta mode simulasi yang diberi label.
 
+## Integrasi Google yang sudah diuji
+
+- Proyek Google Cloud `development` memiliki OAuth Web client dengan callback lokal `http://localhost:3000/api/auth/callback` dan satu akun uji.
+- Gmail API, Google Drive API, dan Google Sheets API terdaftar sebagai layanan aktif.
+- Login OAuth berhasil: satu pengguna dan satu sesi tersimpan di SQLite. Tujuh scope yang diminta aplikasi tercakup dalam token yang diberikan.
+- Panggilan baca ke profil Gmail dan profil Drive berhasil. Belum ada operasi Google Sheets atau pengiriman email nyata.
+
 ## Belum teruji dengan Google nyata
 
-- OAuth login dan refresh token.
-- Kecocokan akun Gmail browser dan screenshot Gmail asli.
-- Pengiriman Gmail dengan lampiran, upload Drive, dan tulis Sheets.
+- Refresh token setelah access token kedaluwarsa.
+- Kecocokan akun pada browser Gmail terpisah dan screenshot Gmail asli. Browser tersebut masih menampilkan halaman masuk Gmail.
+- Pengiriman Gmail dengan lampiran, upload Drive, tulis Sheets, dan verifikasi readback.
 
 ## Masalah dan batasan yang diketahui
 
-- Google OAuth client, APP_ENCRYPTION_KEY, dan sesi browser Gmail belum tersedia di lingkungan ini.
+- OAuth client dan kunci enkripsi sudah tersimpan di `.env.local` yang diabaikan Git. Sesi browser Gmail terpisah belum tersedia.
 - Gmail UI bisa berubah; pengambilan screenshot membutuhkan pengujian dengan akun uji.
 - Status kirim tidak pasti memerlukan pemeriksaan manual. Tidak ada tombol rekonsiliasi otomatis.
 - Pencarian hanya memproses sumber publik dan hasil search provider. Klasifikasi AI belum diimplementasikan.
@@ -42,14 +49,12 @@ SQLite dipilih agar MVP berjalan lokal tanpa kredensial database. Worker long-ru
 
 ## Hasil pengujian
 
-- `npm run typecheck`: lulus.
-- `npm run lint`: lulus tanpa temuan.
-- `npm run build`: lulus.
-- `npm test`: 3 tes lulus. Tiga instansi dry-run diproses berurutan tanpa artefak nyata; checkpoint message ID yang sudah ada tidak memicu pengiriman ulang; MIME berisi satu penerima, wording, dan lampiran.
+- Pada 4 Desember 2026, `npm run typecheck`, `npm run lint`, dan `npm run build`: lulus.
+- Pada 4 Desember 2026, `npm test`: 2 berkas, 3 tes lulus. Tiga instansi dry-run diproses berurutan tanpa artefak nyata; checkpoint message ID yang sudah ada tidak memicu pengiriman ulang; MIME berisi satu penerima, wording, dan lampiran.
 - `npm audit`: 0 kerentanan setelah pembaruan dependency.
 - UI desktop dan ponsel diperiksa melalui screenshot lokal. Pengujian itu memakai sesi lokal sementara yang sudah dihapus.
-- Belum ada pengujian OAuth atau workflow Google nyata.
+- OAuth dan panggilan baca Gmail/Drive sudah diuji. Workflow kirim hingga Sheets belum diuji.
 
 ## Tugas berikutnya
 
-Uji OAuth dan Gmail browser dengan akun uji, perbaiki selector screenshot berdasarkan tampilan Gmail aktual, lalu jalankan acceptance test tiga penerima uji hingga Sheets readback selesai.
+Masuk ke Gmail pada browser terpisah dengan akun pengirim yang sama, verifikasi screenshot Gmail aktual, lalu jalankan acceptance test dengan penerima uji yang disetujui hingga Sheets readback selesai.
