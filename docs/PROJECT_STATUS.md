@@ -9,6 +9,7 @@ Fondasi lokal dan alur batch pertama diimplementasikan. Bukti kini berupa PNG ya
 - Next.js, UI responsif berbahasa Indonesia, login OAuth Google, sesi dan token terenkripsi.
 - SQLite untuk pengguna, batch, instansi, kandidat email, lampiran, log, dan checkpoint.
 - Input manual, tempel tabel, impor CSV/XLSX, editor email, lampiran, draft, tinjau penerima, dan persetujuan.
+- Form media sosial memiliki pilihan platform dan username; URL profil dibentuk otomatis dan ditampilkan sebelum draft disimpan. Impor URL lengkap tetap didukung, sedangkan username impor memerlukan pilihan platform.
 - Verifikasi akses folder Drive dan tab Sheets; snapshot tujuan pada batch.
 - Discovery dari URL publik dan Brave Search API opsional, ekstraksi alamat, serta pemeriksaan MX.
 - Worker tunggal: Gmail API send → verifikasi MIME dan label Sent → PDF sementara → PNG bukti → Drive → Sheets → verifikasi ulang.
@@ -37,6 +38,7 @@ Fondasi lokal dan alur batch pertama diimplementasikan. Bukti kini berupa PNG ya
 - Satu bukti PNG dibatasi maksimal 12 halaman PDF dan tinggi 24.000 piksel; pesan yang lebih panjang akan berhenti pada checkpoint bukti tanpa mengirim ulang email.
 - Status kirim tidak pasti memerlukan pemeriksaan manual. Tidak ada tombol rekonsiliasi otomatis.
 - Pencarian hanya memproses sumber publik dan hasil search provider. Klasifikasi AI belum diimplementasikan.
+- URL profil media sosial yang terbentuk belum menjamin alamat email ditemukan; beberapa platform membatasi pembacaan halaman otomatis. Akun dengan username tanpa platform tidak disimpan sebagai URL yang ditebak.
 - Import langsung dari Google Sheets, pemantauan bounce, dan pengaturan berbagi Drive belum ada.
 - Penyimpanan SQLite lokal cocok untuk satu worker pada satu komputer; belum untuk deployment web terpisah.
 
@@ -50,6 +52,7 @@ SQLite dipilih agar MVP berjalan lokal tanpa kredensial database. Worker long-ru
 
 ## Hasil pengujian
 
+- Pada 4 Desember 2026 setelah penambahan pilihan platform media sosial, `npm run typecheck`, `npm run lint` (0 temuan), `npm run build`, dan `npm test`: lulus. Total 4 berkas, 8 tes lulus; tes baru mencakup URL Instagram dari username, platform lain, impor URL/username, dan validasi platform.
 - Pada 4 Desember 2026 setelah perubahan bukti PNG, `npm run typecheck`, `npm run lint` (0 temuan), dan `npm run build`: lulus.
 - Pada 4 Desember 2026, `npm test`: 3 berkas, 4 tes lulus. Tiga instansi dry-run diproses berurutan tanpa artefak nyata; checkpoint message ID yang sudah ada tidak memicu pengiriman ulang; MIME berisi satu penerima, wording, dan lampiran. Tes baru memastikan PDF dirender menjadi PNG beberapa halaman tanpa memuat gambar eksternal dari HTML email.
 - Contoh PNG satu halaman diperiksa secara visual: subjek, alamat pengirim/penerima, waktu, isi, lampiran, dan ID pesan terbaca. Contoh ini memakai data dummy, bukan bukti pengiriman nyata.
