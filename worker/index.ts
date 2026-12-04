@@ -36,7 +36,7 @@ async function processOne(batch:Batch,row:Institution) {
       try {sent=await sendOne(batch,row);} catch(e) {
         const safe=e instanceof PreSendError;
         db.prepare("UPDATE institutions SET status=?,error=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").run(safe?'failed':'send_status_unknown',(e as Error).message,row.id);
-        log(batch.id,row.id,safe?'failed':'send_status_unknown',safe?'Pengiriman belum dimulai.':'Respons Gmail gagal atau tidak pasti. Periksa Sent sebelum tindakan lanjutan.');
+        log(batch.id,row.id,safe?'failed':'send_status_unknown',safe?`Pengiriman belum dimulai: ${(e as Error).message}`:'Respons Gmail gagal atau tidak pasti. Periksa Sent sebelum tindakan lanjutan.');
         db.prepare("UPDATE batches SET state='paused' WHERE id=?").run(batch.id);
         return;
       }

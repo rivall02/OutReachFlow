@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { currentUser, googleClient } from '@/lib/auth';
-import { db, id, log, type Batch } from '@/lib/db';
+import { db, id, log, type Batch, type Institution } from '@/lib/db';
 import { batchInput, googleId } from '@/lib/validation';
 import { google } from 'googleapis';
 import sanitizeHtml from 'sanitize-html';
 import { preserveEmailLineBreaks } from '@/lib/email-html';
+import { retryStage } from '@/lib/retry-stage';
 
 function ownBatch(batchId:string,userId:string) { return db.prepare('SELECT * FROM batches WHERE id=? AND user_id=?').get(batchId,userId) as Batch|undefined; }
 function error(message:string,status=400) {return NextResponse.json({error:message},{status});}
@@ -116,7 +117,12 @@ export async function POST(request:NextRequest) {
       return NextResponse.json({ok:true});
     }
     if(action==='retry') {
-      db.prepare("UPDATE institutions SET error=NULL,status=CASE WHEN message_id IS NULL THEN 'send_status_unknown' WHEN screenshot_path IS NULL THEN 'email_sent' WHEN drive_file_id IS NULL THEN 'evidence_captured' ELSE 'evidence_uploaded' END WHERE id=? AND batch_id=? AND status='failed'").run(String(input.institutionId),batchId);
+      const iid=String(input.institutionId||'');
+      const row=db.prepare("SELECT message_id,screenshot_path,drive_file_id FROM institutions WHERE id=? AND batch_id=? AND status='failed'").get(iid,batchId) as Pick<Institution,'message_id'|'screenshot_path'|'drive_file_id'>|undefined;
+      if(!row) return error('Instansi tidak dalam status gagal.');
+      const status=retryStage(row);
+      db.prepare("UPDATE institutions SET error=NULL,status=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND batch_id=? AND status='failed'").run(status,iid,batchId);
+      log(batchId,iid,status,'Mencoba lagi dari tahap terakhir yang aman.');
       return NextResponse.json({ok:true});
     }
     if(action==='reconcile') {
