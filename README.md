@@ -25,8 +25,8 @@ Di Pengaturan, isi URL folder Drive, URL spreadsheet, nama tab, kolom nama insta
 ## Alur penggunaan
 
 1. Masuk dengan Google dan lengkapi Pengaturan.
-2. Buat batch dan isi instansi. Pada kolom media sosial, pilih platform (misalnya Instagram), lalu isi username (`@akun` atau `akun`). URL profil muncul otomatis dan disimpan sebagai sumber pencarian. Pilih **URL langsung** untuk menempel tautan lengkap.
-3. Untuk tempel spreadsheet atau impor CSV/XLSX, urutan kolom: nama, username atau URL media sosial, situs, email. Baris dengan username saja perlu dipilih platformnya sebelum draft disimpan; URL lengkap otomatis memakai pilihan **URL langsung**.
+2. Buat batch dan isi instansi. Pada kolom media sosial, pilih platform (misalnya Instagram) di salah satu baris: pilihan itu langsung berlaku untuk semua baris dan baris baru. Isi username (`@akun` atau `akun`) masing-masing instansi; URL profil muncul otomatis. Pilih **URL langsung** untuk menempel tautan lengkap.
+3. Untuk tempel spreadsheet atau impor CSV/XLSX, urutan kolom: nama, username atau URL media sosial, situs, email. Username mengikuti pilihan platform terakhir; URL lengkap tetap memakai pilihan **URL langsung** sampai Anda mengubah platform bersama.
 4. Isi subjek dan isi email, lalu unggah flyer. Simpan draft.
 5. Jalankan pencarian, periksa sumber, lalu setujui alamat email. Jika instansi pernah dikirimi email, izinkan secara eksplisit sebelum menyimpan batch baru.
 6. Mulai automasi. Worker mengirim satu pesan, memverifikasi folder Sent dan isi MIME, membuat PDF sementara dari pesan terverifikasi, merendernya menjadi PNG, mengunggah PNG ke Drive, mengisi dan memverifikasi baris Sheets, lalu mengambil instansi berikutnya.

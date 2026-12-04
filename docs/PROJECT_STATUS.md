@@ -10,6 +10,7 @@ Fondasi lokal dan alur batch pertama diimplementasikan. Bukti kini berupa PNG ya
 - SQLite untuk pengguna, batch, instansi, kandidat email, lampiran, log, dan checkpoint.
 - Input manual, tempel tabel, impor CSV/XLSX, editor email, lampiran, draft, tinjau penerima, dan persetujuan.
 - Form media sosial memiliki pilihan platform dan username; URL profil dibentuk otomatis dan ditampilkan sebelum draft disimpan. Impor URL lengkap tetap didukung, sedangkan username impor memerlukan pilihan platform.
+- Pilihan platform pada salah satu baris diterapkan ke seluruh daftar dan menjadi pilihan awal bagi baris baru serta username yang diimpor. URL lengkap yang diimpor tetap memakai mode URL langsung sampai pilihan bersama diganti.
 - Verifikasi akses folder Drive dan tab Sheets; snapshot tujuan pada batch.
 - Discovery dari URL publik dan Brave Search API opsional, ekstraksi alamat, serta pemeriksaan MX.
 - Worker tunggal: Gmail API send → verifikasi MIME dan label Sent → PDF sementara → PNG bukti → Drive → Sheets → verifikasi ulang.
@@ -52,6 +53,7 @@ SQLite dipilih agar MVP berjalan lokal tanpa kredensial database. Worker long-ru
 
 ## Hasil pengujian
 
+- Pada 4 Desember 2026 setelah sinkronisasi pilihan platform semua baris, `npm run typecheck`, `npm run lint` (0 temuan), `npm run build`, dan `npm test`: lulus. Total 4 berkas, 9 tes lulus; tes baru memastikan pilihan Instagram diterapkan ke seluruh baris tanpa mengubah username. Audit `impeccable detect --changed` tidak menemukan antipola pada perubahan UI.
 - Pada 4 Desember 2026 setelah penambahan pilihan platform media sosial, `npm run typecheck`, `npm run lint` (0 temuan), `npm run build`, dan `npm test`: lulus. Total 4 berkas, 8 tes lulus; tes baru mencakup URL Instagram dari username, platform lain, impor URL/username, dan validasi platform.
 - Pada 4 Desember 2026 setelah perubahan bukti PNG, `npm run typecheck`, `npm run lint` (0 temuan), dan `npm run build`: lulus.
 - Pada 4 Desember 2026, `npm test`: 3 berkas, 4 tes lulus. Tiga instansi dry-run diproses berurutan tanpa artefak nyata; checkpoint message ID yang sudah ada tidak memicu pengiriman ulang; MIME berisi satu penerima, wording, dan lampiran. Tes baru memastikan PDF dirender menjadi PNG beberapa halaman tanpa memuat gambar eksternal dari HTML email.

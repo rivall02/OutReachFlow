@@ -9,6 +9,10 @@ export const socialPlatforms = [
 
 export type SocialPlatform = (typeof socialPlatforms)[number]['value'] | 'url' | '';
 
+export function applyPlatformToRows<T extends { platform: SocialPlatform }>(rows: T[], platform: SocialPlatform): T[] {
+  return rows.map(row => ({ ...row, platform }));
+}
+
 const userPattern: Record<Exclude<SocialPlatform, 'url' | ''>, RegExp> = {
   instagram: /^[a-zA-Z0-9._]{1,30}$/,
   facebook: /^[a-zA-Z0-9.]{1,50}$/,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { importedSocial, socialProfileUrl } from '../lib/social';
+import { applyPlatformToRows, importedSocial, socialProfileUrl } from '../lib/social';
 
 describe('URL profil media sosial', () => {
   it('membuat URL Instagram dari username atau handle', () => {
@@ -22,5 +22,17 @@ describe('URL profil media sosial', () => {
   it('menolak URL dari platform lain dan username yang tidak valid', () => {
     expect(() => socialProfileUrl('instagram', 'https://evil.example/akun')).toThrow('URL harus berasal');
     expect(() => socialProfileUrl('instagram', 'akun lain')).toThrow('Username Instagram tidak valid');
+  });
+
+  it('menerapkan pilihan platform ke setiap baris tanpa mengubah username', () => {
+    const rows = [
+      { name: 'A', account: '@akun_a', platform: '' as const },
+      { name: 'B', account: 'akun_b', platform: 'facebook' as const },
+    ];
+    expect(applyPlatformToRows(rows, 'instagram')).toEqual([
+      { name: 'A', account: '@akun_a', platform: 'instagram' },
+      { name: 'B', account: 'akun_b', platform: 'instagram' },
+    ]);
+    expect(rows[1].platform).toBe('facebook');
   });
 });
