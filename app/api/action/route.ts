@@ -4,6 +4,7 @@ import { db, id, log, type Batch } from '@/lib/db';
 import { batchInput, googleId } from '@/lib/validation';
 import { google } from 'googleapis';
 import sanitizeHtml from 'sanitize-html';
+import { preserveEmailLineBreaks } from '@/lib/email-html';
 
 function ownBatch(batchId:string,userId:string) { return db.prepare('SELECT * FROM batches WHERE id=? AND user_id=?').get(batchId,userId) as Batch|undefined; }
 function error(message:string,status=400) {return NextResponse.json({error:message},{status});}
@@ -42,7 +43,7 @@ export async function POST(request:NextRequest) {
           if(previous) return error(`${item.name} pernah dihubungi. Centang izin menghubungi ulang sebelum menyimpan batch ini.`);
         }
       }
-      const html=sanitizeHtml(parsed.bodyHtml,{allowedTags:['p','br','strong','b','em','i','ul','ol','li','a','div','span'],allowedAttributes:{a:['href','target'],span:['style']},allowedStyles:{span:{'color':[/^#[0-9a-fA-F]{6}$/]}},allowedSchemes:['https','mailto']});
+      const html=preserveEmailLineBreaks(sanitizeHtml(parsed.bodyHtml,{allowedTags:['p','br','strong','b','em','i','ul','ol','li','a','div','span'],allowedAttributes:{a:['href','target'],span:['style']},allowedStyles:{span:{'color':[/^#[0-9a-fA-F]{6}$/]}},allowedSchemes:['https','mailto']}));
       const settings=db.prepare('SELECT * FROM settings WHERE user_id=?').get(user.id) as {folder_id:string|null;sheet_id:string|null;sheet_tab:string|null;name_column:string;link_column:string;start_row:number};
       const bid=id();
       db.transaction(()=>{

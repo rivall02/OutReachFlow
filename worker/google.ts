@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { simpleParser } from 'mailparser';
 import { googleClient } from '../lib/auth';
 import { db, type Batch, type Institution } from '../lib/db';
+import { preserveEmailLineBreaks } from '../lib/email-html';
 import { planSheetPlacement } from '../lib/sheet-layout';
 
 type User={id:string;email:string;token_cipher:string};
@@ -14,7 +15,7 @@ export async function composeRaw(batch:Batch,row:Institution,userEmail:string,fi
   if(!files.length) throw new Error('Flyer/lampiran tidak tersedia.');
   const messageId=`<${row.id}.${batch.id}@outreachflow.local>`;
   return new Promise<string>((resolve,reject)=>{
-    const mail={from:userEmail,to:row.email!,subject:batch.subject,text:batch.body_text,html:batch.body_html,messageId,attachments:files.map(f=>({filename:f.original_name,content:fs.createReadStream(f.storage_path),contentType:f.mime}))};
+    const mail={from:userEmail,to:row.email!,subject:batch.subject,text:batch.body_text,html:preserveEmailLineBreaks(batch.body_html),messageId,attachments:files.map(f=>({filename:f.original_name,content:fs.createReadStream(f.storage_path),contentType:f.mime}))};
     nodemailer.createTransport({streamTransport:true,buffer:true}).sendMail(mail,(err,info)=>err?reject(err):resolve((info.message as Buffer).toString('base64url')));
   });
 }

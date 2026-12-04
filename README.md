@@ -29,7 +29,7 @@ Di Pengaturan, isi URL folder Drive, URL spreadsheet, nama tab, kolom nama insta
 3. Untuk tempel spreadsheet atau impor CSV/XLSX, urutan kolom: nama, username atau URL media sosial, situs, email. Username mengikuti pilihan platform terakhir; URL lengkap tetap memakai pilihan **URL langsung** sampai Anda mengubah platform bersama.
 4. Isi subjek dan isi email, lalu unggah flyer. Simpan draft.
 5. Jalankan pencarian, periksa sumber, lalu setujui alamat email. Jika instansi pernah dikirimi email, izinkan secara eksplisit sebelum menyimpan batch baru.
-6. Mulai automasi. Worker mengirim satu pesan, memverifikasi folder Sent dan isi MIME, membuat PDF sementara dari pesan terverifikasi, merendernya menjadi PNG, mengunggah PNG ke Drive, mengisi dan memverifikasi baris Sheets, lalu mengambil instansi berikutnya.
+6. Mulai automasi. Worker mengirim satu pesan, memverifikasi folder Sent dan isi MIME, membuat PDF sementara dari render pesan terverifikasi, merendernya menjadi PNG, mengunggah PNG ke Drive, mengisi dan memverifikasi baris Sheets, lalu mengambil instansi berikutnya. PNG ini adalah dokumen bukti yang dibuat aplikasi dari data Gmail, bukan screenshot tampilan Gmail atau PDF yang diunduh dari Gmail.
 
 Mode simulasi tidak membuat email, bukti, file Drive, atau baris Sheets nyata. Statusnya diberi label `Simulasi selesai`.
 
@@ -39,7 +39,7 @@ Jika respons Gmail tidak pasti atau worker mati saat pengiriman, status menjadi 
 
 PNG merupakan render dari PDF pesan yang diverifikasi lewat Gmail API, bukan screenshot antarmuka Gmail. Chrome lokal digunakan untuk mencetak PDF sementara tanpa login browser terpisah. Konten HTML email dibatasi dan pemuatan sumber jaringan diblokir saat render. Jangan menggunakan batch nyata sebelum menguji tiga penerima milik sendiri dengan folder Drive dan spreadsheet uji.
 
-Worker berjalan lokal; komputer harus tetap hidup. Login OAuth dan panggilan baca Gmail/Drive telah diuji, tetapi pengiriman nyata sampai Sheets belum diuji sehingga aplikasi belum dinyatakan siap produksi. Belum ada pemantauan bounce otomatis atau impor langsung Google Sheets.
+Worker berjalan lokal; komputer harus tetap hidup. Database lokal mencatat batch live yang selesai, tetapi salah satu pesan memiliki masalah format sebelum perbaikan baris baru. Pengiriman baru setelah perbaikan dan artefak Gmail/Drive/Sheets masih perlu diperiksa secara nyata; aplikasi belum dinyatakan siap produksi. Belum ada pemantauan bounce otomatis atau impor langsung Google Sheets.
 
 ## Pengujian
 
