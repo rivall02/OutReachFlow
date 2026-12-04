@@ -1,6 +1,5 @@
 import { db, id, log, type Batch, type Institution } from '../lib/db';
 import { sendOne, verifySent, uploadEvidence, reportEvidence, PreSendError } from './google';
-import { renderEvidencePng } from './evidence';
 import { discover } from '../lib/discovery';
 import nextEnv from '@next/env';
 
@@ -50,13 +49,12 @@ async function processOne(batch:Batch,row:Institution) {
       log(batch.id,row.id,'email_sent',`Gmail message ID ${sent.data.id}`);
       row=refresh();
     }
-    const verified=await verifySent(batch,row);
+    if(!row.screenshot_path && row.status==='awaiting_gmail_pdf') return;
+    await verifySent(batch,row);
     if(!row.screenshot_path) {
-      db.prepare("UPDATE institutions SET status='evidence_capturing' WHERE id=?").run(row.id);
-      const file=await renderEvidencePng(batch,row,verified);
-      db.prepare("UPDATE institutions SET screenshot_path=?,status='evidence_captured',error=NULL,updated_at=CURRENT_TIMESTAMP WHERE id=?").run(file,row.id);
-      log(batch.id,row.id,'evidence_captured','PNG dari PDF pesan Gmail terverifikasi disimpan.');
-      row=refresh();
+      db.prepare("UPDATE institutions SET status='awaiting_gmail_pdf',error=NULL,updated_at=CURRENT_TIMESTAMP WHERE id=?").run(row.id);
+      log(batch.id,row.id,'awaiting_gmail_pdf','Pesan ada di Gmail Sent. Menunggu PDF hasil Cetak Gmail.');
+      return;
     }
     if(!row.drive_file_id) {
       db.prepare("UPDATE institutions SET status='evidence_uploading' WHERE id=?").run(row.id);
@@ -90,7 +88,7 @@ while(!stopping) {
   }
   const batch=db.prepare("SELECT * FROM batches WHERE state='running' ORDER BY created_at LIMIT 1").get() as Batch|undefined;
   if(batch) {
-    const row=db.prepare("SELECT * FROM institutions WHERE batch_id=? AND approved=1 AND status IN ('queued','sending','email_sent','evidence_capturing','evidence_captured','evidence_uploading','evidence_uploaded','report_pending') ORDER BY created_at,id LIMIT 1").get(batch.id) as Institution|undefined;
+    const row=db.prepare("SELECT * FROM institutions WHERE batch_id=? AND approved=1 AND status IN ('queued','sending','email_sent','awaiting_gmail_pdf','evidence_capturing','evidence_captured','evidence_uploading','evidence_uploaded','report_pending') ORDER BY created_at,id LIMIT 1").get(batch.id) as Institution|undefined;
     if(row) await processOne(batch,row);
     else {
       const pending=db.prepare("SELECT COUNT(*) AS n FROM institutions WHERE batch_id=? AND approved=1 AND status IN ('failed','send_status_unknown')").get(batch.id) as {n:number};

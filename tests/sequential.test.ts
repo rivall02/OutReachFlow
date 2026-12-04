@@ -45,4 +45,21 @@ describe('sequential dry run',()=>{
       db.close();
     } finally {rmSync(dir,{recursive:true,force:true});}
   },90000);
+  it('waits for a Gmail Print PDF without sending again or creating evidence',()=>{
+    const dir=mkdtempSync(path.join(tmpdir(),'outreachflow-waiting-pdf-'));
+    try {
+      const cli=path.join(process.cwd(),'node_modules','tsx','dist','cli.mjs');
+      const worker=path.join(process.cwd(),'worker','index.ts');
+      expect(spawnSync(process.execPath,[cli,worker,'--once'],{cwd:dir,encoding:'utf8'}).status).toBe(0);
+      const db=new Database(path.join(dir,'data','outreachflow.db'));
+      db.prepare("INSERT INTO users(id,email,name) VALUES('u','test@example.com','Test')").run();
+      db.prepare("INSERT INTO batches(id,user_id,name,subject,body_html,body_text,state,mode) VALUES('b','u','Test batch','Subject','<p>Body</p>','Body','running','live')").run();
+      db.prepare("INSERT INTO institutions(id,batch_id,name,social,email,approved,status,message_id) VALUES('i','b','Institution','@institution','test@example.com',1,'awaiting_gmail_pdf','already-sent')").run();
+      const result=spawnSync(process.execPath,[cli,worker,'--once'],{cwd:dir,encoding:'utf8'});
+      expect(result.status,result.stderr).toBe(0);
+      const row=db.prepare("SELECT status,message_id,screenshot_path,drive_file_id,sheet_row FROM institutions WHERE id='i'").get() as {status:string;message_id:string;screenshot_path:string|null;drive_file_id:string|null;sheet_row:string|null};
+      expect(row).toEqual({status:'awaiting_gmail_pdf',message_id:'already-sent',screenshot_path:null,drive_file_id:null,sheet_row:null});
+      db.close();
+    } finally {rmSync(dir,{recursive:true,force:true});}
+  },90000);
 });
