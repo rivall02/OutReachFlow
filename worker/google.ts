@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { simpleParser } from 'mailparser';
 import { googleClient } from '../lib/auth';
 import { db, type Batch, type Institution } from '../lib/db';
+import { planSheetPlacement } from '../lib/sheet-layout';
 
 type User={id:string;email:string;token_cipher:string};
 export type VerifiedSentMessage={gmailMessageId:string;rfcMessageId:string;sender:string;recipient:string;subject:string;sentAt:Date;html:string;text:string;attachments:string[]};
@@ -84,30 +85,41 @@ export async function reportEvidence(batch:Batch,row:Institution) {
   const client=await googleClient(await getUser(batch));
   const sheets=google.sheets({version:'v4',auth:client});
   const tab=`'${batch.sheet_tab.replace(/'/g,"''")}'`;
-  const range=`${tab}!A:ZZ`;
-  const existing=await sheets.spreadsheets.values.get({spreadsheetId:batch.sheet_id,range});
   const col=(s:string)=>s.split('').reduce((v,c)=>v*26+c.charCodeAt(0)-64,0)-1;
   const nameIndex=col(batch.name_column),linkIndex=col(batch.link_column);
+  const endColumn=Math.max(nameIndex,linkIndex)>701?(nameIndex>=linkIndex?batch.name_column:batch.link_column):'ZZ';
+  const range=`${tab}!A:${endColumn}`;
+  const existing=await sheets.spreadsheets.values.get({spreadsheetId:batch.sheet_id,range});
   const rows=existing.data.values||[];
-  const matches=rows.map((values,index)=>({values,index})).filter(({values})=>String(values[nameIndex]||'').trim().toLowerCase()===row.name.trim().toLowerCase());
-  if(matches.length>1) throw new Error('Beberapa baris spreadsheet cocok; perlu pemeriksaan manual.');
-  if(matches.length===1) {
-    const match=matches[0];
-    const old=String(match.values[linkIndex]||'');
+  const placement=planSheetPlacement(rows,batch.start_row||1,nameIndex,linkIndex,row.name);
+  if(placement.kind==='existing') {
+    const old=placement.linkValue;
     if(old && old!==row.drive_url) throw new Error('Link bukti yang sudah ada berbeda; tidak ditimpa.');
-    if(!old) await sheets.spreadsheets.values.update({spreadsheetId:batch.sheet_id,range:`${tab}!${batch.link_column}${match.index+1}`,valueInputOption:'RAW',requestBody:{values:[[row.drive_url]]}});
-    const read=await sheets.spreadsheets.values.get({spreadsheetId:batch.sheet_id,range:`${tab}!A${match.index+1}:ZZ${match.index+1}`});
+    if(!old) {
+      const before=await sheets.spreadsheets.values.get({spreadsheetId:batch.sheet_id,range:`${tab}!A${placement.rowNumber}:${endColumn}${placement.rowNumber}`});
+      const current=before.data.values?.[0]||[];
+      if(String(current[nameIndex]||'').trim().toLowerCase()!==row.name.trim().toLowerCase() || String(current[linkIndex]||'').trim()) throw new Error('Baris spreadsheet berubah; coba lagi agar data tidak tertimpa.');
+      await sheets.spreadsheets.values.update({spreadsheetId:batch.sheet_id,range:`${tab}!${batch.link_column}${placement.rowNumber}`,valueInputOption:'RAW',requestBody:{values:[[row.drive_url]]}});
+    }
+    const read=await sheets.spreadsheets.values.get({spreadsheetId:batch.sheet_id,range:`${tab}!A${placement.rowNumber}:${endColumn}${placement.rowNumber}`});
     const saved=read.data.values?.[0]||[];
     if(saved[nameIndex]!==row.name||saved[linkIndex]!==row.drive_url) throw new Error('Verifikasi baris spreadsheet gagal.');
-    return `${match.index+1}`;
+    return `${placement.rowNumber}`;
   }
+  const metadata=await sheets.spreadsheets.get({spreadsheetId:batch.sheet_id,fields:'sheets(properties(sheetId,title,gridProperties(rowCount)))'});
+  const target=metadata.data.sheets?.find(sheet=>sheet.properties?.title===batch.sheet_tab)?.properties;
+  if(target?.sheetId==null || target.gridProperties?.rowCount==null) throw new Error('Tab spreadsheet tidak ditemukan atau tidak memiliki baris.');
+  if(placement.rowNumber>target.gridProperties.rowCount) {
+    await sheets.spreadsheets.batchUpdate({spreadsheetId:batch.sheet_id,requestBody:{requests:[{appendDimension:{sheetId:target.sheetId,dimension:'ROWS',length:placement.rowNumber-target.gridProperties.rowCount}}]}});
+  }
+  const destination=`${tab}!A${placement.rowNumber}:${endColumn}${placement.rowNumber}`;
+  const before=await sheets.spreadsheets.values.get({spreadsheetId:batch.sheet_id,range:destination});
+  if(before.data.values?.[0]?.some(value=>String(value??'').trim()!=='')) throw new Error('Baris tujuan spreadsheet berubah; coba lagi agar data tidak tertimpa.');
   const values=Array(Math.max(nameIndex,linkIndex)+1).fill('');
   values[nameIndex]=row.name;values[linkIndex]=row.drive_url;
-  const append=await sheets.spreadsheets.values.append({spreadsheetId:batch.sheet_id,range,valueInputOption:'RAW',insertDataOption:'INSERT_ROWS',requestBody:{values:[values]}});
-  const match=append.data.updates?.updatedRange?.match(/(\d+)$/);
-  if(!match) throw new Error('Sheets tidak mengembalikan nomor baris.');
-  const read=await sheets.spreadsheets.values.get({spreadsheetId:batch.sheet_id,range:`${tab}!A${match[1]}:ZZ${match[1]}`});
+  await sheets.spreadsheets.values.update({spreadsheetId:batch.sheet_id,range:`${tab}!A${placement.rowNumber}`,valueInputOption:'RAW',requestBody:{values:[values]}});
+  const read=await sheets.spreadsheets.values.get({spreadsheetId:batch.sheet_id,range:destination});
   const saved=read.data.values?.[0]||[];
   if(saved[nameIndex]!==row.name||saved[linkIndex]!==row.drive_url) throw new Error('Verifikasi tulis spreadsheet gagal.');
-  return match[1];
+  return `${placement.rowNumber}`;
 }

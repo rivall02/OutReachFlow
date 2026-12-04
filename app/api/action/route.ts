@@ -20,14 +20,16 @@ export async function POST(request:NextRequest) {
       const tab=String(input.tab||'').trim();
       const nameCol=String(input.nameColumn||'A').toUpperCase();
       const linkCol=String(input.linkColumn||'B').toUpperCase();
+      const startRow=Number(input.startRow);
       if(!tab || !/^[A-Z]{1,3}$/.test(nameCol) || !/^[A-Z]{1,3}$/.test(linkCol) || nameCol===linkCol) return error('Tab atau pemetaan kolom tidak valid.');
+      if(!Number.isSafeInteger(startRow) || startRow<1 || startRow>100000) return error('Baris awal harus bilangan bulat antara 1 dan 100000.');
       const client=await googleClient(user);
       const drive=google.drive({version:'v3',auth:client});
       const sheets=google.sheets({version:'v4',auth:client});
       const [folderResult,sheetResult]=await Promise.all([drive.files.get({fileId:folder,fields:'id,name,mimeType,capabilities(canAddChildren)'}),sheets.spreadsheets.get({spreadsheetId:sheet,fields:'spreadsheetId,properties(title),sheets(properties(title))'})]);
       if(folderResult.data.mimeType!=='application/vnd.google-apps.folder' || !folderResult.data.capabilities?.canAddChildren) return error('Folder Drive tidak dapat ditulisi oleh akun ini.');
       if(!sheetResult.data.sheets?.some(s=>s.properties?.title===tab)) return error('Nama tab spreadsheet tidak ditemukan.');
-      db.prepare('UPDATE settings SET folder_id=?,sheet_id=?,sheet_tab=?,name_column=?,link_column=?,updated_at=CURRENT_TIMESTAMP WHERE user_id=?').run(folder,sheet,tab,nameCol,linkCol,user.id);
+      db.prepare('UPDATE settings SET folder_id=?,sheet_id=?,sheet_tab=?,name_column=?,link_column=?,start_row=?,updated_at=CURRENT_TIMESTAMP WHERE user_id=?').run(folder,sheet,tab,nameCol,linkCol,startRow,user.id);
       return NextResponse.json({ok:true,folderName:folderResult.data.name,sheetName:sheetResult.data.properties?.title});
     }
     if(action==='createBatch') {
@@ -41,10 +43,10 @@ export async function POST(request:NextRequest) {
         }
       }
       const html=sanitizeHtml(parsed.bodyHtml,{allowedTags:['p','br','strong','b','em','i','ul','ol','li','a','div','span'],allowedAttributes:{a:['href','target'],span:['style']},allowedStyles:{span:{'color':[/^#[0-9a-fA-F]{6}$/]}},allowedSchemes:['https','mailto']});
-      const settings=db.prepare('SELECT * FROM settings WHERE user_id=?').get(user.id) as {folder_id:string|null;sheet_id:string|null;sheet_tab:string|null;name_column:string;link_column:string};
+      const settings=db.prepare('SELECT * FROM settings WHERE user_id=?').get(user.id) as {folder_id:string|null;sheet_id:string|null;sheet_tab:string|null;name_column:string;link_column:string;start_row:number};
       const bid=id();
       db.transaction(()=>{
-        db.prepare('INSERT INTO batches(id,user_id,name,notes,subject,body_html,body_text,mode,folder_id,sheet_id,sheet_tab,name_column,link_column) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)').run(bid,user.id,parsed.name||`Outreach ${new Date().toLocaleDateString('id-ID')}`,parsed.notes,parsed.subject,html,parsed.bodyText,parsed.mode,settings.folder_id,settings.sheet_id,settings.sheet_tab,settings.name_column,settings.link_column);
+        db.prepare('INSERT INTO batches(id,user_id,name,notes,subject,body_html,body_text,mode,folder_id,sheet_id,sheet_tab,name_column,link_column,start_row) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(bid,user.id,parsed.name||`Outreach ${new Date().toLocaleDateString('id-ID')}`,parsed.notes,parsed.subject,html,parsed.bodyText,parsed.mode,settings.folder_id,settings.sheet_id,settings.sheet_tab,settings.name_column,settings.link_column,settings.start_row);
         const insert=db.prepare('INSERT INTO institutions(id,batch_id,name,social,website,email,status) VALUES(?,?,?,?,?,?,?)');
         for(const row of parsed.institutions) insert.run(id(),bid,row.name,row.social,row.website,row.email||null,row.email?'needs_review':'draft');
         log(bid,null,'draft',`${parsed.institutions.length} instansi disimpan.`);

@@ -12,6 +12,7 @@ Fondasi lokal dan alur batch pertama diimplementasikan. Bukti kini berupa PNG ya
 - Form media sosial memiliki pilihan platform dan username; URL profil dibentuk otomatis dan ditampilkan sebelum draft disimpan. Impor URL lengkap tetap didukung, sedangkan username impor memerlukan pilihan platform.
 - Pilihan platform pada salah satu baris diterapkan ke seluruh daftar dan menjadi pilihan awal bagi baris baru serta username yang diimpor. URL lengkap yang diimpor tetap memakai mode URL langsung sampai pilihan bersama diganti.
 - Verifikasi akses folder Drive dan tab Sheets; snapshot tujuan pada batch.
+- Pengaturan baris awal Sheets (default 1) disimpan ke snapshot batch. Pencarian nama dan penulisan bukti dibatasi mulai baris itu; baris di atasnya tidak diubah. Data baru ditulis ke baris eksplisit setelah data terakhir, dengan pemeriksaan sebelum tulis dan verifikasi baca ulang.
 - Discovery dari URL publik dan Brave Search API opsional, ekstraksi alamat, serta pemeriksaan MX.
 - Worker tunggal: Gmail API send → verifikasi MIME dan label Sent → PDF sementara → PNG bukti → Drive → Sheets → verifikasi ulang.
 - Pengunci worker, pemeriksaan identitas Gmail API sebelum send, rekonsiliasi status kirim tidak pasti, dan peringatan kontak yang pernah dihubungi.
@@ -53,6 +54,7 @@ SQLite dipilih agar MVP berjalan lokal tanpa kredensial database. Worker long-ru
 
 ## Hasil pengujian
 
+- Pada 4 Desember 2026 setelah penambahan baris awal Sheets, `npm run typecheck`, `npm run lint` (0 temuan), `npm run build`, dan `npm test`: lulus. Total 5 berkas, 13 tes lulus. Empat tes baru memeriksa baris awal 6, header di atasnya, nama yang sudah ada, dan nama duplikat di area data. Migrasi kolom `start_row` pada SQLite lokal terverifikasi dengan default 1. Worker lokal dimulai ulang dengan kode baru. Penulisan ke Google Sheets nyata belum diuji.
 - Pada 4 Desember 2026 setelah sinkronisasi pilihan platform semua baris, `npm run typecheck`, `npm run lint` (0 temuan), `npm run build`, dan `npm test`: lulus. Total 4 berkas, 9 tes lulus; tes baru memastikan pilihan Instagram diterapkan ke seluruh baris tanpa mengubah username. Audit `impeccable detect --changed` tidak menemukan antipola pada perubahan UI.
 - Pada 4 Desember 2026 setelah penambahan pilihan platform media sosial, `npm run typecheck`, `npm run lint` (0 temuan), `npm run build`, dan `npm test`: lulus. Total 4 berkas, 8 tes lulus; tes baru mencakup URL Instagram dari username, platform lain, impor URL/username, dan validasi platform.
 - Pada 4 Desember 2026 setelah perubahan bukti PNG, `npm run typecheck`, `npm run lint` (0 temuan), dan `npm run build`: lulus.

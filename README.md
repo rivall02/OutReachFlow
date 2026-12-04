@@ -18,7 +18,7 @@ Data SQLite, upload, serta bukti PNG disimpan lokal di direktori yang diabaikan 
 
 Buat OAuth client bertipe Web application dan tambahkan redirect URI `http://localhost:3000/api/auth/callback`. Aktifkan Gmail API, Drive API, dan Sheets API. Konfigurasikan consent screen dan test users sesuai status aplikasi. Login meminta scope Gmail send/read, Drive, dan Sheets. Scope Drive penuh diperlukan pada versi ini agar folder Drive yang dipilih melalui URL dapat diperiksa dan ditulisi. Untuk penggunaan publik, proses verifikasi OAuth Google mungkin diperlukan.
 
-Di Pengaturan, isi URL folder Drive, URL spreadsheet, nama tab, kolom nama instansi, dan kolom link bukti. Aplikasi memeriksa akses folder dan tab sebelum menyimpan. Batch menyimpan snapshot tujuan tersebut.
+Di Pengaturan, isi URL folder Drive, URL spreadsheet, nama tab, kolom nama instansi, kolom link bukti, dan baris awal data. Misalnya kolom `A` dan `B` dengan baris awal `6` berarti area data dimulai di A6/B6; baris 1–5 dibiarkan. Jika nama instansi sudah ada mulai baris 6, link diisi pada baris itu. Jika belum ada, data baru ditulis setelah baris berisi data terakhir dalam area tersebut. Aplikasi memeriksa akses folder dan tab sebelum menyimpan. Batch menyimpan snapshot tujuan tersebut; perubahan Pengaturan berlaku pada batch baru.
 
 `SEARCH_API_KEY` opsional untuk Brave Search API. Tanpanya, discovery hanya memeriksa situs atau URL media sosial yang diberikan; hasil yang tidak ditemukan harus ditinjau manual. Pencarian tidak menebak alamat email. `SEND_INTERVAL_SECONDS` minimal 30 detik.
 
