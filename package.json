@@ -1,7 +1,7 @@
 {
   "name": "outreachflow",
   "version": "0.1.0",
-  "description": "Automasi outreach email individual dengan bukti Gmail asli dan pelaporan Drive/Sheets",
+  "description": "Automasi outreach email individual dengan bukti PNG pesan terverifikasi dan pelaporan Drive/Sheets",
   "scripts": {
     "test": "vitest run",
     "dev": "next dev",
@@ -9,14 +9,14 @@
     "start": "next start",
     "worker": "tsx worker/index.ts",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint .",
-    "browser:login": "tsx worker/index.ts --login"
+    "lint": "eslint ."
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
   "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
     "@next/env": "^16.5.0",
     "better-sqlite3": "^13.2.0",
     "exceljs": "^4.4.0",
@@ -25,6 +25,7 @@
     "mailparser": "^3.15.2",
     "next": "^16.5.0",
     "nodemailer": "^10.6.3",
+    "pdfjs-dist": "^6.5.438",
     "playwright": "^1.65.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

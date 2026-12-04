@@ -1,12 +1,11 @@
 import { db, id, log, type Batch, type Institution } from '../lib/db';
-import { sendOne, verifySent, uploadEvidence, reportEvidence, getUser, PreSendError } from './google';
-import { captureGmail, openGmailLogin, verifyBrowserAccount } from './browser';
+import { sendOne, verifySent, uploadEvidence, reportEvidence, PreSendError } from './google';
+import { renderEvidencePng } from './evidence';
 import { discover } from '../lib/discovery';
 import nextEnv from '@next/env';
 
 nextEnv.loadEnvConfig(process.cwd());
 
-if(process.argv.includes('--login')) {await openGmailLogin();process.exit(0);}
 const workerId=id();
 const claimed=db.prepare("UPDATE worker SET owner=?,heartbeat=CURRENT_TIMESTAMP WHERE id=1 AND (owner IS NULL OR heartbeat IS NULL OR heartbeat < datetime('now','-20 seconds'))").run(workerId);
 if(!claimed.changes) throw new Error('Worker lain masih aktif. Hanya satu worker outbound diizinkan.');
@@ -27,10 +26,9 @@ async function processOne(batch:Batch,row:Institution) {
       if(row.status==='send_status_unknown') return;
       if(batch.mode==='dry-run') {
         db.prepare("UPDATE institutions SET status='dry_run_complete',updated_at=CURRENT_TIMESTAMP WHERE id=?").run(row.id);
-        log(batch.id,row.id,'dry_run_complete','Simulasi selesai; tidak ada email, screenshot, upload, atau perubahan Sheets nyata.');
+        log(batch.id,row.id,'dry_run_complete','Simulasi selesai; tidak ada email, bukti PNG, upload, atau perubahan Sheets nyata.');
         return;
       }
-      await verifyBrowserAccount((await getUser(batch)).email);
       if(Date.now()-lastSend<interval) await sleep(interval-(Date.now()-lastSend));
       if((db.prepare('SELECT state FROM batches WHERE id=?').get(batch.id) as {state:string}).state!=='running') return;
       db.prepare("UPDATE institutions SET status='sending',updated_at=CURRENT_TIMESTAMP WHERE id=? AND message_id IS NULL").run(row.id);
@@ -52,13 +50,12 @@ async function processOne(batch:Batch,row:Institution) {
       log(batch.id,row.id,'email_sent',`Gmail message ID ${sent.data.id}`);
       row=refresh();
     }
-    const rfcMessageId=await verifySent(batch,row);
+    const verified=await verifySent(batch,row);
     if(!row.screenshot_path) {
-      const user=await getUser(batch);
       db.prepare("UPDATE institutions SET status='evidence_capturing' WHERE id=?").run(row.id);
-      const file=await captureGmail(batch,row,rfcMessageId,user.email);
+      const file=await renderEvidencePng(batch,row,verified);
       db.prepare("UPDATE institutions SET screenshot_path=?,status='evidence_captured',error=NULL,updated_at=CURRENT_TIMESTAMP WHERE id=?").run(file,row.id);
-      log(batch.id,row.id,'evidence_captured','Screenshot Gmail asli disimpan.');
+      log(batch.id,row.id,'evidence_captured','PNG dari PDF pesan Gmail terverifikasi disimpan.');
       row=refresh();
     }
     if(!row.drive_file_id) {

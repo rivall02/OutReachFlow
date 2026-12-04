@@ -6,6 +6,7 @@ import { googleClient } from '../lib/auth';
 import { db, type Batch, type Institution } from '../lib/db';
 
 type User={id:string;email:string;token_cipher:string};
+export type VerifiedSentMessage={gmailMessageId:string;rfcMessageId:string;sender:string;recipient:string;subject:string;sentAt:Date;html:string;text:string;attachments:string[]};
 export class PreSendError extends Error {}
 export async function composeRaw(batch:Batch,row:Institution,userEmail:string,files:{original_name:string;storage_path:string;mime:string}[]) {
   if(!row.email) throw new Error('Penerima belum dipilih.');
@@ -49,10 +50,12 @@ export async function verifySent(batch:Batch,row:Institution) {
   if(!normalize(parsed.text||'').includes(normalize(batch.body_text))) throw new Error('Isi pesan Gmail tidak cocok dengan snapshot batch.');
   const expected=(db.prepare('SELECT original_name FROM attachments WHERE batch_id=?').all(batch.id) as {original_name:string}[]).map(x=>x.original_name);
   if(!expected.every(name=>parsed.attachments.some(file=>file.filename===name))) throw new Error('Lampiran Gmail tidak cocok dengan snapshot batch.');
-  return parsed.messageId||'';
+  const sentAt=response.data.internalDate?new Date(Number(response.data.internalDate)):parsed.date||new Date();
+  if(Number.isNaN(sentAt.getTime())) throw new Error('Tanggal kirim Gmail tidak valid.');
+  return {gmailMessageId:row.message_id,rfcMessageId:parsed.messageId||'',sender:sender[0].address!,recipient:recipients[0].address!,subject:parsed.subject||'',sentAt,html:typeof parsed.html==='string'?parsed.html:'',text:parsed.text||'',attachments:parsed.attachments.map(file=>file.filename||'lampiran')} satisfies VerifiedSentMessage;
 }
 export async function uploadEvidence(batch:Batch,row:Institution) {
-  if(!batch.folder_id||!row.screenshot_path) throw new Error('Folder atau screenshot tidak tersedia.');
+  if(!batch.folder_id||!row.screenshot_path) throw new Error('Folder atau bukti PNG tidak tersedia.');
   const client=await googleClient(await getUser(batch));
   const drive=google.drive({version:'v3',auth:client});
   const name=row.screenshot_path.split(/[\\/]/).pop()!;

@@ -1,6 +1,6 @@
 # OutreachFlow
 
-OutreachFlow mengelola pencarian kontak, persetujuan penerima, pengiriman Gmail individual, screenshot pesan Gmail asli, unggahan Drive, dan pencatatan Sheets. Setiap instansi diproses sampai checkpoint terakhir sebelum instansi berikutnya. Antarmuka berbahasa Indonesia.
+OutreachFlow mengelola pencarian kontak, persetujuan penerima, pengiriman Gmail individual, bukti PNG dari pesan terkirim yang diverifikasi, unggahan Drive, dan pencatatan Sheets. Setiap instansi diproses sampai checkpoint terakhir sebelum instansi berikutnya. Antarmuka berbahasa Indonesia.
 
 ## Menjalankan lokal
 
@@ -8,12 +8,11 @@ OutreachFlow mengelola pencarian kontak, persetujuan penerima, pengiriman Gmail 
 2. Jalankan `npm install`.
 3. Salin `.env.example` menjadi `.env.local`, lalu isi `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, dan `APP_ENCRYPTION_KEY` (minimal 32 karakter acak). Jangan masukkan file tersebut ke Git.
 4. Jalankan `npm run dev` dan buka `http://localhost:3000`.
-5. Jalankan `npm run browser:login` di terminal lain, masuk secara manual ke akun Gmail yang sama, lalu tutup browser tersebut.
-6. Jalankan `npm run worker` di terminal lain selama automasi berlangsung.
+5. Jalankan `npm run worker` di terminal lain selama automasi berlangsung.
 
 Server web dan worker memuat `.env.local` yang sama. Simpan file ini hanya di komputer Anda.
 
-Data SQLite, upload, screenshot, serta profil browser disimpan lokal di direktori yang diabaikan Git.
+Data SQLite, upload, serta bukti PNG disimpan lokal di direktori yang diabaikan Git.
 
 ## Google Cloud
 
@@ -29,26 +28,26 @@ Di Pengaturan, isi URL folder Drive, URL spreadsheet, nama tab, kolom nama insta
 2. Buat batch, tempel daftar dari spreadsheet atau impor CSV/XLSX. Urutan kolom: nama, media sosial, situs, email.
 3. Isi subjek dan isi email, lalu unggah flyer. Simpan draft.
 4. Jalankan pencarian, periksa sumber, lalu setujui alamat email. Jika instansi pernah dikirimi email, izinkan secara eksplisit sebelum menyimpan batch baru.
-5. Mulai automasi. Worker mengirim satu pesan, memverifikasi folder Sent, mengambil screenshot UI Gmail asli, mengunggahnya, mengisi dan memverifikasi baris Sheets, lalu mengambil instansi berikutnya.
+5. Mulai automasi. Worker mengirim satu pesan, memverifikasi folder Sent dan isi MIME, membuat PDF sementara dari pesan terverifikasi, merendernya menjadi PNG, mengunggah PNG ke Drive, mengisi dan memverifikasi baris Sheets, lalu mengambil instansi berikutnya.
 
 Mode simulasi tidak membuat email, bukti, file Drive, atau baris Sheets nyata. Statusnya diberi label `Simulasi selesai`.
 
 ## Keandalan dan batasan
 
-Jika respons Gmail tidak pasti atau worker mati saat pengiriman, status menjadi `Status kirim tidak pasti`; sistem **tidak** mengirim ulang otomatis. Periksa folder Sent secara manual sebelum tindakan lanjutan. Jika screenshot, Drive, atau Sheets gagal setelah `message_id` tersimpan, tombol coba lagi melanjutkan dari checkpoint tersebut.
+Jika respons Gmail tidak pasti atau worker mati saat pengiriman, status menjadi `Status kirim tidak pasti`; sistem **tidak** mengirim ulang otomatis. Periksa folder Sent secara manual sebelum tindakan lanjutan. Jika pembuatan PNG, Drive, atau Sheets gagal setelah `message_id` tersimpan, tombol coba lagi melanjutkan dari checkpoint tersebut.
 
-Screenshot Gmail memerlukan sesi Chrome lokal yang telah diotorisasi dengan akun sama. Tampilan Gmail dapat berubah sehingga selector browser perlu diperbarui. Bukti nyata tidak dibuat ketika browser gagal. Jangan menggunakan batch nyata sebelum menguji tiga penerima milik sendiri dengan folder Drive dan spreadsheet uji.
+PNG merupakan render dari PDF pesan yang diverifikasi lewat Gmail API, bukan screenshot antarmuka Gmail. Chrome lokal digunakan untuk mencetak PDF sementara tanpa login browser terpisah. Konten HTML email dibatasi dan pemuatan sumber jaringan diblokir saat render. Jangan menggunakan batch nyata sebelum menguji tiga penerima milik sendiri dengan folder Drive dan spreadsheet uji.
 
-Worker dan browser berjalan lokal; komputer harus tetap hidup. Aplikasi ini belum diuji dengan kredensial Google nyata, sehingga belum dinyatakan siap produksi. Belum ada pemantauan bounce otomatis atau impor langsung Google Sheets.
+Worker berjalan lokal; komputer harus tetap hidup. Login OAuth dan panggilan baca Gmail/Drive telah diuji, tetapi pengiriman nyata sampai Sheets belum diuji sehingga aplikasi belum dinyatakan siap produksi. Belum ada pemantauan bounce otomatis atau impor langsung Google Sheets.
 
 ## Pengujian
 
-Jalankan `npm run typecheck`, `npm run lint`, `npm run build`, dan `npm test`. Tes simulasi memakai database temporer dan tidak menyentuh Gmail. Pengujian OAuth, screenshot Gmail, dan pengiriman nyata membutuhkan akun serta data uji yang Anda otorisasi.
+Jalankan `npm run typecheck`, `npm run lint`, `npm run build`, dan `npm test`. Tes simulasi memakai database temporer dan tidak menyentuh Gmail. Tes bukti merender PDF menjadi PNG dan memastikan HTML email tidak memuat gambar eksternal. Pengiriman nyata membutuhkan akun serta data uji yang Anda otorisasi.
 
 ## Masalah umum
 
 - Login gagal: periksa client ID/secret, redirect URI, dan test user di Google Cloud.
 - Drive tidak dapat ditulisi: pastikan folder milik akun login dan izin API telah diberikan.
 - Worker offline: jalankan `npm run worker` pada komputer lokal.
-- Sesi Gmail browser habis: jalankan `npm run browser:login` lagi dengan akun yang sama.
+- Pembuatan PNG gagal: periksa Chrome lokal dan panjang email; worker melanjutkan dari checkpoint tanpa mengirim ulang.
 - Search tidak menemukan email: tambahkan situs resmi atau konfigurasi `SEARCH_API_KEY`, lalu tinjau hasil secara manual.
