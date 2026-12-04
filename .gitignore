@@ -2,6 +2,8 @@
 /.next/
 .env
 .env.local
+.env.*
+!.env.example
 /data/
 /uploads/
 /evidence/
@@ -11,3 +13,6 @@
 preview.png
 preview-*.png
 *.tsbuildinfo
+/runtime/
+/deploy.env
+/deploy-export/

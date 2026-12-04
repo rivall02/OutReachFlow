@@ -37,7 +37,7 @@ function evidenceHtml(message:VerifiedSentMessage) {
 }
 
 export async function renderEvidencePng(batch:Batch,row:Institution,message:VerifiedSentMessage,outputRoot=process.cwd()) {
-  const browser=await chromium.launch({channel:'chrome',headless:true});
+  const browser=await chromium.launch(process.env.EVIDENCE_BROWSER==='bundled'?{headless:true}:{channel:'chrome',headless:true});
   let pdf:Buffer;
   try {
     const context=await browser.newContext({javaScriptEnabled:false});

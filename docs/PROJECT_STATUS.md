@@ -1,5 +1,14 @@
 # Status proyek
 
+## Persiapan branch deploy, 4 Desember 2026
+
+- Branch `deploy` menyiapkan satu VPS dengan Docker Compose: web Next.js, satu worker, Caddy HTTPS, serta bind mount persisten untuk SQLite, flyer, EML, dan PNG.
+- Startup produksi memeriksa domain, HTTPS, OAuth client, kunci enkripsi, dan daftar email Google yang boleh login. Worker juga menghentikan batch jika akun pengirim tidak ada dalam daftar izin.
+- Chromium Playwright tersedia di image; worker menangani SIGTERM saat container dihentikan. Health check disediakan untuk web dan worker.
+- Skrip ekspor menggunakan backup API SQLite. Skrip migrasi memverifikasi semua berkas lalu menyesuaikan path berkas Windows ke path Linux dalam transaksi. Panduan lengkap ada di `docs/DEPLOY.md`.
+- Verifikasi lokal akhir: `npm run typecheck`, `npm run lint`, `npm run build`, dan `npm test` lulus; 9 berkas, 23 tes. Tes mencakup allowlist produksi, ekspor snapshot, dan migrasi yang batal bila berkas hilang. Audit `impeccable detect --changed --json` menghasilkan `[]`. YAML Compose dapat diparse, health check web/worker lulus pada layanan lokal, dan pemeriksaan konfigurasi startup lulus dengan nilai contoh.
+- Docker tidak terpasang pada komputer pengembangan, sehingga image/Compose/HTTPS belum dapat diuji secara nyata. Domain, VPS, dan OAuth client produksi belum dikonfigurasi; layanan belum dideploy. Scope Gmail read dan Drive penuh memerlukan peninjauan Google untuk publik. Versi ini dibatasi ke satu server dan akun dalam allowlist.
+
 ## Milestone saat ini
 
 Alur otomatis lokal telah diimplementasikan: Gmail API mengirim satu pesan per instansi, memverifikasi MIME dan label Sent, menyimpan byte MIME asli sebagai EML, merender pesan melalui PDF sementara menjadi PNG, mengunggah PNG ke Drive, lalu menulis dan membaca ulang baris Sheets. Instansi berikutnya diproses setelah seluruh tahap selesai. Tidak ada unggah PDF manual. Satu pesan nyata yang sudah terkirim berhasil diproses otomatis dari Gmail Sent sampai Drive dan Sheets; pengiriman baru dari awal dengan kode ini masih perlu diuji sebelum produksi.

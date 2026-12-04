@@ -1,0 +1,61 @@
+services:
+  web:
+    build: .
+    image: outreachflow:deploy
+    init: true
+    restart: unless-stopped
+    env_file: ./deploy.env
+    environment:
+      NODE_ENV: production
+      EVIDENCE_BROWSER: bundled
+    volumes:
+      - ./runtime/data:/app/data
+      - ./runtime/uploads:/app/uploads
+      - ./runtime/evidence:/app/evidence
+    healthcheck:
+      test: ["CMD", "node", "scripts/health.mjs", "web"]
+      interval: 30s
+      timeout: 10s
+      start_period: 40s
+      retries: 3
+
+  worker:
+    image: outreachflow:deploy
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 3m
+    command: ["sh", "-c", "node scripts/check-deploy.mjs && npm run worker"]
+    env_file: ./deploy.env
+    environment:
+      NODE_ENV: production
+      EVIDENCE_BROWSER: bundled
+    volumes:
+      - ./runtime/data:/app/data
+      - ./runtime/uploads:/app/uploads
+      - ./runtime/evidence:/app/evidence
+    healthcheck:
+      test: ["CMD", "node", "scripts/health.mjs", "worker"]
+      interval: 30s
+      timeout: 10s
+      start_period: 20s
+      retries: 3
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      web:
+        condition: service_healthy
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?Set APP_DOMAIN in deploy.env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

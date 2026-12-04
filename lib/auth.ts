@@ -2,6 +2,7 @@ import { cookies } from 'next/headers';
 import { createCipheriv, createDecipheriv, randomBytes, createHash } from 'node:crypto';
 import { google } from 'googleapis';
 import { db } from './db';
+import { googleAccountAllowed } from './access';
 
 export const scopes = ['openid','email','profile','https://www.googleapis.com/auth/gmail.send','https://www.googleapis.com/auth/gmail.readonly','https://www.googleapis.com/auth/drive','https://www.googleapis.com/auth/spreadsheets'];
 export function oauth() {
@@ -27,7 +28,10 @@ export function decrypt<T>(value:string):T {
 export async function currentUser() {
   const token=(await cookies()).get('of_session')?.value;
   if (!token) return null;
-  return db.prepare('SELECT users.id,users.email,users.name,users.token_cipher FROM sessions JOIN users ON users.id=sessions.user_id WHERE sessions.id=? AND sessions.expires_at > CURRENT_TIMESTAMP').get(token) as {id:string;email:string;name:string;token_cipher:string}|undefined || null;
+  const user=db.prepare('SELECT users.id,users.email,users.name,users.token_cipher FROM sessions JOIN users ON users.id=sessions.user_id WHERE sessions.id=? AND sessions.expires_at > CURRENT_TIMESTAMP').get(token) as {id:string;email:string;name:string;token_cipher:string}|undefined;
+  if(!user) return null;
+  if(!googleAccountAllowed(user.email,process.env.NODE_ENV,process.env.ALLOWED_GOOGLE_EMAILS)) return null;
+  return user;
 }
 export async function googleClient(user:{id:string;token_cipher:string}) {
   if (!user.token_cipher) throw new Error('Otorisasi Google belum lengkap. Hubungkan ulang akun.');

@@ -94,7 +94,7 @@ export async function POST(request:NextRequest) {
         if(!folderCheck.data.capabilities?.canAddChildren || !sheetCheck.data.sheets?.some(x=>x.properties?.title===batch.sheet_tab)) return error('Folder Drive atau tab Sheets pada snapshot batch tidak tersedia.');
       }
       const worker=db.prepare('SELECT heartbeat FROM worker WHERE id=1').get() as {heartbeat:string|null};
-      if(!worker.heartbeat || Date.now()-Date.parse(worker.heartbeat+'Z')>15000) return error('Worker lokal offline. Jalankan npm run worker terlebih dahulu.');
+      if(!worker.heartbeat || Date.now()-Date.parse(worker.heartbeat+'Z')>15000) return error('Worker offline. Pastikan layanan worker berjalan sebelum memulai batch.');
       if(!db.prepare('SELECT id FROM attachments WHERE batch_id=? LIMIT 1').get(batchId)) return error('Unggah flyer atau lampiran sebelum memulai.');
       const approved=db.prepare('SELECT COUNT(*) AS n FROM institutions WHERE batch_id=? AND approved=1').get(batchId) as {n:number};
       if(!approved.n) return error('Setujui setidaknya satu penerima.');

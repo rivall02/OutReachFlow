@@ -3,6 +3,7 @@ import { sendOne, verifySent, uploadEvidence, reportEvidence, PreSendError } fro
 import { renderEvidencePng, saveOriginalEml } from './evidence';
 import { discover } from '../lib/discovery';
 import nextEnv from '@next/env';
+import { googleAccountAllowed } from '../lib/access';
 
 nextEnv.loadEnvConfig(process.cwd());
 
@@ -17,11 +18,18 @@ console.log('OutreachFlow worker aktif. Pengiriman diproses satu per satu.');
 const sleep=(ms:number)=>new Promise(resolve=>setTimeout(resolve,ms));
 let stopping=false;
 process.on('SIGINT',()=>{stopping=true;});
+process.on('SIGTERM',()=>{stopping=true;});
 const interval=Math.max(30,Number(process.env.SEND_INTERVAL_SECONDS||60))*1000;
 let lastSend=0;
 async function processOne(batch:Batch,row:Institution) {
   const refresh=()=>db.prepare('SELECT * FROM institutions WHERE id=?').get(row.id) as Institution;
   try {
+    const sender=db.prepare('SELECT email FROM users WHERE id=?').get(batch.user_id) as {email:string}|undefined;
+    if(!sender || !googleAccountAllowed(sender.email,process.env.NODE_ENV,process.env.ALLOWED_GOOGLE_EMAILS)) {
+      db.prepare("UPDATE batches SET state='paused' WHERE id=?").run(batch.id);
+      log(batch.id,row.id,'paused','Akun pengirim tidak ada dalam daftar izin server.');
+      return;
+    }
     if(!row.message_id) {
       if(row.status==='send_status_unknown') return;
       if(batch.mode==='dry-run') {

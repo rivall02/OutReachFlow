@@ -2,6 +2,8 @@
 
 OutreachFlow mengelola pencarian kontak, persetujuan penerima, pengiriman Gmail individual, bukti PNG dari pesan terkirim yang diverifikasi, unggahan Drive, dan pencatatan Sheets. Setiap instansi diproses sampai checkpoint terakhir sebelum instansi berikutnya. Antarmuka berbahasa Indonesia.
 
+Untuk menjalankan pada VPS dengan Docker, worker, volume persisten, dan HTTPS, ikuti [panduan deploy](docs/DEPLOY.md). Branch `deploy` berisi konfigurasi server; panduan lokal di bawah tetap dapat dipakai untuk pengembangan.
+
 ## Menjalankan lokal
 
 1. Gunakan Node.js 24+ dan Chrome yang terpasang di Windows.
