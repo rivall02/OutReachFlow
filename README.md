@@ -12,7 +12,7 @@ OutreachFlow mengelola pencarian kontak, persetujuan penerima, pengiriman Gmail 
 
 Server web dan worker memuat `.env.local` yang sama. Simpan file ini hanya di komputer Anda.
 
-Data SQLite, upload, serta bukti PNG disimpan lokal di direktori yang diabaikan Git.
+Data SQLite, upload, EML asli, serta bukti PNG disimpan lokal di direktori yang diabaikan Git.
 
 ## Google Cloud
 
@@ -29,26 +29,26 @@ Di Pengaturan, isi URL folder Drive, URL spreadsheet, nama tab, kolom nama insta
 3. Untuk tempel spreadsheet atau impor CSV/XLSX, urutan kolom: nama, username atau URL media sosial, situs, email. Username mengikuti pilihan platform terakhir; URL lengkap tetap memakai pilihan **URL langsung** sampai Anda mengubah platform bersama.
 4. Isi subjek dan isi email, lalu unggah flyer. Simpan draft.
 5. Jalankan pencarian, periksa sumber, lalu setujui alamat email. Jika instansi pernah dikirimi email, izinkan secara eksplisit sebelum menyimpan batch baru.
-6. Mulai automasi. Worker mengirim satu pesan dan memverifikasinya di Gmail Sent, lalu berhenti pada status **Menunggu PDF Cetak Gmail**. Di akun Gmail pengirim yang sama, buka pesan individual itu, pilih **Cetak**, lalu simpan sebagai PDF. Pada halaman **Bukti**, unggah PDF untuk instansi tersebut. Aplikasi mencocokkan subjek, alamat pengirim, dan penerima dengan pesan Sent, menyimpan PDF sumber secara lokal, serta merender seluruh halaman PDF menjadi satu PNG. Worker kemudian mengunggah PNG ke Drive, mengisi dan memverifikasi Sheets, lalu mengambil instansi berikutnya.
+6. Mulai automasi. Worker mengirim satu pesan, memverifikasinya di Gmail Sent, menyimpan MIME asli sebagai `.eml`, membuat PDF sementara dan merendernya menjadi PNG, mengunggah PNG ke Drive, mengisi dan memverifikasi Sheets, lalu mengambil instansi berikutnya. Tidak ada unggah PDF manual.
 
 Mode simulasi tidak membuat email, bukti, file Drive, atau baris Sheets nyata. Statusnya diberi label `Simulasi selesai`.
 
 ## Keandalan dan batasan
 
-Jika respons Gmail tidak pasti atau worker mati saat pengiriman, status menjadi `Status kirim tidak pasti`; sistem **tidak** mengirim ulang otomatis. Periksa folder Sent secara manual sebelum tindakan lanjutan. PDF yang salah dapat diunggah ulang tanpa mengirim ulang email. Jika Drive atau Sheets gagal setelah PNG tersimpan, tombol coba lagi melanjutkan dari checkpoint tersebut.
+Jika respons Gmail tidak pasti atau worker mati saat pengiriman, status menjadi `Status kirim tidak pasti`; sistem **tidak** mengirim ulang otomatis. Periksa folder Sent sebelum tindakan lanjutan. Jika pembuatan PNG, Drive, atau Sheets gagal setelah email terkirim, tombol coba lagi melanjutkan dari checkpoint tanpa mengirim ulang email.
 
-PNG merupakan render langsung dari PDF hasil menu Cetak Gmail yang Anda unggah, bukan screenshot antarmuka Gmail. Gmail API tidak menyediakan PDF pesan; autentisitas PDF tidak dapat dibuktikan secara kriptografis, sehingga aplikasi mencocokkan identitas pesan dan menyimpan PDF sumber untuk ditinjau. Jangan menggunakan batch nyata sebelum menguji tiga penerima milik sendiri dengan folder Drive dan spreadsheet uji.
+EML merupakan data pesan asli yang dikembalikan Gmail API setelah label Sent serta pengirim, penerima, subjek, isi, dan lampiran diverifikasi. PNG adalah render aplikasi dari pesan tersebut melalui PDF sementara, bukan hasil menu Cetak Gmail atau screenshot antarmuka Gmail. EML sumber dapat diunduh dari halaman Bukti. Jangan menggunakan batch nyata sebelum menguji tiga penerima milik sendiri dengan folder Drive dan spreadsheet uji.
 
 Worker berjalan lokal; komputer harus tetap hidup. Database lokal mencatat batch live yang selesai, tetapi salah satu pesan memiliki masalah format sebelum perbaikan baris baru. Pengiriman baru setelah perbaikan dan artefak Gmail/Drive/Sheets masih perlu diperiksa secara nyata; aplikasi belum dinyatakan siap produksi. Belum ada pemantauan bounce otomatis atau impor langsung Google Sheets.
 
 ## Pengujian
 
-Jalankan `npm run typecheck`, `npm run lint`, `npm run build`, dan `npm test`. Tes simulasi memakai database temporer dan tidak menyentuh Gmail. Tes bukti memeriksa kecocokan identitas PDF dan merender PDF beberapa halaman menjadi PNG. Pengiriman nyata membutuhkan akun serta data uji yang Anda otorisasi.
+Jalankan `npm run typecheck`, `npm run lint`, `npm run build`, dan `npm test`. Tes simulasi memakai database temporer dan tidak menyentuh Gmail. Tes bukti memastikan byte EML asli tersimpan, PDF sementara dirender menjadi PNG beberapa halaman, dan konten eksternal tidak dimuat. Pengiriman nyata membutuhkan akun serta data uji yang Anda otorisasi.
 
 ## Masalah umum
 
 - Login gagal: periksa client ID/secret, redirect URI, dan test user di Google Cloud.
 - Drive tidak dapat ditulisi: pastikan folder milik akun login dan izin API telah diberikan.
 - Worker offline: jalankan `npm run worker` pada komputer lokal.
-- Pembuatan PNG gagal: pastikan PDF berasal dari pesan individual yang benar dan panjangnya maksimal 12 halaman; unggah ulang tanpa mengirim ulang email.
+- Pembuatan PNG gagal: pastikan Chrome tersedia, lalu coba tahap gagal. Pesan lebih dari 12 halaman akan berhenti tanpa mengirim ulang email.
 - Search tidak menemukan email: tambahkan situs resmi atau konfigurasi `SEARCH_API_KEY`, lalu tinjau hasil secara manual.

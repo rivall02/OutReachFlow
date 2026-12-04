@@ -1,5 +1,6 @@
 import { db, id, log, type Batch, type Institution } from '../lib/db';
 import { sendOne, verifySent, uploadEvidence, reportEvidence, PreSendError } from './google';
+import { renderEvidencePng, saveOriginalEml } from './evidence';
 import { discover } from '../lib/discovery';
 import nextEnv from '@next/env';
 
@@ -49,12 +50,18 @@ async function processOne(batch:Batch,row:Institution) {
       log(batch.id,row.id,'email_sent',`Gmail message ID ${sent.data.id}`);
       row=refresh();
     }
-    if(!row.screenshot_path && row.status==='awaiting_gmail_pdf') return;
-    await verifySent(batch,row);
+    const verified=await verifySent(batch,row);
+    if(!row.source_eml_path) {
+      const emlPath=await saveOriginalEml(batch,row,verified.rawMime);
+      db.prepare("UPDATE institutions SET source_eml_path=?,status='evidence_capturing',error=NULL,updated_at=CURRENT_TIMESTAMP WHERE id=?").run(emlPath,row.id);
+      log(batch.id,row.id,'evidence_capturing','MIME asli pesan Gmail Sent tersimpan sebagai EML.');
+      row=refresh();
+    }
     if(!row.screenshot_path) {
-      db.prepare("UPDATE institutions SET status='awaiting_gmail_pdf',error=NULL,updated_at=CURRENT_TIMESTAMP WHERE id=?").run(row.id);
-      log(batch.id,row.id,'awaiting_gmail_pdf','Pesan ada di Gmail Sent. Menunggu PDF hasil Cetak Gmail.');
-      return;
+      const pngPath=await renderEvidencePng(batch,row,verified);
+      db.prepare("UPDATE institutions SET screenshot_path=?,status='evidence_captured',error=NULL,updated_at=CURRENT_TIMESTAMP WHERE id=?").run(pngPath,row.id);
+      log(batch.id,row.id,'evidence_captured','PNG turunan EML Gmail Sent dibuat otomatis.');
+      row=refresh();
     }
     if(!row.drive_file_id) {
       db.prepare("UPDATE institutions SET status='evidence_uploading' WHERE id=?").run(row.id);

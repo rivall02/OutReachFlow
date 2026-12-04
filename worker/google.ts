@@ -8,7 +8,7 @@ import { preserveEmailLineBreaks } from '../lib/email-html';
 import { planSheetPlacement } from '../lib/sheet-layout';
 
 type User={id:string;email:string;token_cipher:string};
-export type VerifiedSentMessage={gmailMessageId:string;rfcMessageId:string;sender:string;recipient:string;subject:string;sentAt:Date;html:string;text:string;attachments:string[]};
+export type VerifiedSentMessage={gmailMessageId:string;rfcMessageId:string;sender:string;recipient:string;subject:string;sentAt:Date;html:string;text:string;attachments:string[];rawMime:Buffer};
 export class PreSendError extends Error {}
 export async function composeRaw(batch:Batch,row:Institution,userEmail:string,files:{original_name:string;storage_path:string;mime:string}[]) {
   if(!row.email) throw new Error('Penerima belum dipilih.');
@@ -54,7 +54,7 @@ export async function verifySent(batch:Batch,row:Institution) {
   if(!expected.every(name=>parsed.attachments.some(file=>file.filename===name))) throw new Error('Lampiran Gmail tidak cocok dengan snapshot batch.');
   const sentAt=response.data.internalDate?new Date(Number(response.data.internalDate)):parsed.date||new Date();
   if(Number.isNaN(sentAt.getTime())) throw new Error('Tanggal kirim Gmail tidak valid.');
-  return {gmailMessageId:row.message_id,rfcMessageId:parsed.messageId||'',sender:sender[0].address!,recipient:recipients[0].address!,subject:parsed.subject||'',sentAt,html:typeof parsed.html==='string'?parsed.html:'',text:parsed.text||'',attachments:parsed.attachments.map(file=>file.filename||'lampiran')} satisfies VerifiedSentMessage;
+  return {gmailMessageId:row.message_id,rfcMessageId:parsed.messageId||'',sender:sender[0].address!,recipient:recipients[0].address!,subject:parsed.subject||'',sentAt,html:typeof parsed.html==='string'?parsed.html:'',text:parsed.text||'',attachments:parsed.attachments.map(file=>file.filename||'lampiran'),rawMime:Buffer.from(response.data.raw!,'base64url')} satisfies VerifiedSentMessage;
 }
 export async function uploadEvidence(batch:Batch,row:Institution) {
   if(!batch.folder_id||!row.screenshot_path) throw new Error('Folder atau bukti PNG tidak tersedia.');

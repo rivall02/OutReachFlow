@@ -45,7 +45,7 @@ describe('sequential dry run',()=>{
       db.close();
     } finally {rmSync(dir,{recursive:true,force:true});}
   },90000);
-  it('waits for a Gmail Print PDF without sending again or creating evidence',()=>{
+  it('resumes a legacy waiting row without sending again',()=>{
     const dir=mkdtempSync(path.join(tmpdir(),'outreachflow-waiting-pdf-'));
     try {
       const cli=path.join(process.cwd(),'node_modules','tsx','dist','cli.mjs');
@@ -58,7 +58,7 @@ describe('sequential dry run',()=>{
       const result=spawnSync(process.execPath,[cli,worker,'--once'],{cwd:dir,encoding:'utf8'});
       expect(result.status,result.stderr).toBe(0);
       const row=db.prepare("SELECT status,message_id,screenshot_path,drive_file_id,sheet_row FROM institutions WHERE id='i'").get() as {status:string;message_id:string;screenshot_path:string|null;drive_file_id:string|null;sheet_row:string|null};
-      expect(row).toEqual({status:'awaiting_gmail_pdf',message_id:'already-sent',screenshot_path:null,drive_file_id:null,sheet_row:null});
+      expect(row).toEqual({status:'failed',message_id:'already-sent',screenshot_path:null,drive_file_id:null,sheet_row:null});
       db.close();
     } finally {rmSync(dir,{recursive:true,force:true});}
   },90000);
