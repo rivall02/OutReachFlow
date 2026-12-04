@@ -27,7 +27,7 @@ Fondasi lokal dan alur batch pertama diimplementasikan. Belum siap produksi.
 ## Belum teruji dengan Google nyata
 
 - Refresh token setelah access token kedaluwarsa.
-- Kecocokan akun pada browser Gmail terpisah dan screenshot Gmail asli. Browser tersebut masih menampilkan halaman masuk Gmail.
+- Kecocokan akun pada browser Gmail terpisah dan screenshot Gmail asli. Pemeriksaan ulang 4 Desember 2026 mengarah ke `accounts.google.com/v3/signin/identifier`, sehingga profil browser khusus belum memiliki sesi Gmail.
 - Pengiriman Gmail dengan lampiran, upload Drive, tulis Sheets, dan verifikasi readback.
 
 ## Masalah dan batasan yang diketahui
