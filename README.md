@@ -11,6 +11,7 @@ OutreachFlow mengelola pencarian kontak, persetujuan penerima, pengiriman Gmail 
 5. Jalankan `npm run worker` di terminal lain selama automasi berlangsung.
 
 Server web dan worker memuat `.env.local` yang sama. Simpan file ini hanya di komputer Anda.
+Setelah memperbarui kode worker atau template bukti, mulai ulang proses `npm run worker`; proses yang sudah berjalan tetap memakai kode lama.
 
 Data SQLite, upload, EML asli, serta bukti PNG disimpan lokal di direktori yang diabaikan Git.
 

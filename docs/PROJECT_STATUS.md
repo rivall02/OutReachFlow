@@ -25,6 +25,7 @@ Alur otomatis lokal telah diimplementasikan: Gmail API mengirim satu pesan per i
 
 ## Pengujian terakhir, 4 Desember 2026
 
+- Setelah pengguna melaporkan header masih muncul pada bukti pesan baru, ditemukan worker lama masih berjalan sejak sebelum perubahan template. Worker dimulai ulang dengan kode terbaru. PNG untuk instansi `ce28f16b-07e1-4a99-8565-ab65afd2885a` dirender ulang tanpa mengirim email baru; file Drive dengan ID yang sama diperbarui dan hash MD5-nya cocok dengan PNG lokal. Pemeriksaan visual memastikan header tidak muncul. Tidak ada perubahan kode dalam perbaikan operasional ini.
 - Header “OutreachFlow / Bukti pesan terkirim” dan kalimat penjelas di bagian atas PNG dihapus sesuai permintaan pengguna. PNG nyata yang sudah ada dirender ulang; file Drive dengan ID yang sama diperbarui dan hash MD5 Drive cocok dengan PNG lokal. Pemeriksaan visual menunjukkan subjek kini langsung menjadi elemen pertama. Setelah perubahan, `npm run typecheck`, `npm run lint`, `npm run build`, dan `npm test` lulus (6 berkas, 17 tes); `impeccable detect --changed --json` menghasilkan `[]`.
 - `npm run typecheck`: lulus setelah build memperbarui tipe rute Next.js.
 - `npm run lint`: lulus, 0 temuan.
