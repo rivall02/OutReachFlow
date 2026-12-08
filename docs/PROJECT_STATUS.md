@@ -13,6 +13,7 @@
 - `npm run lint` — lulus.
 - `npm run build` — lulus; Vite memperingatkan ukuran chunk ExcelJS dan perender PDF/PNG yang dimuat saat digunakan.
 - `npm test` — 3 berkas, 12 tes lulus.
+- `npm audit --omit=dev` melaporkan 7 temuan pada rantai dependensi `exceljs` untuk impor XLSX (2 high, 5 moderate). Impor XLSX saat ini dijalankan di browser, tetapi dependensi tersebut perlu diganti atau diperbarui sebelum klaim siap produksi.
 - Uji Chromium lokal dengan Google API tiruan: login, membuat draft, menyetujui satu penerima, lalu menyelesaikan dry-run tanpa galat JavaScript. Uji ini tidak mengirim email nyata.
 - Uji PNG sintetik pada Chromium lokal menghasilkan PNG dari PDF sementara dengan teks Unicode, emoji, dan baris baru yang terbaca; ini belum menguji Gmail nyata.
 
