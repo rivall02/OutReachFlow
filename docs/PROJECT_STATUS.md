@@ -21,8 +21,16 @@
 - Klien OAuth menyimpan Authorized JavaScript origins `https://dev-75173.web.app`, `http://localhost:3000`, dan `https://outreach.byrhys.online`; redirect URI lokal `http://localhost:3000/api/auth/callback` dipertahankan dan URI publik `https://outreach.byrhys.online/api/auth/callback` ditambahkan. Versi browser memakai token client tanpa redirect server; URI publik tersebut belum memiliki handler backend.
 - Audiens OAuth **External / In production**. Akun baru tidak perlu didaftarkan sebagai test user, tetapi scope sensitif/restricted belum diverifikasi Google dan batas 100 pengguna baru masih berlaku. Google Branding verification gagal karena URL halaman utama dan privasi subdomain belum responsif saat sertifikat HTTPS belum terbit. Data access verification belum dapat dimulai sebelum Branding berhasil.
 
+## Perbaikan akses subdomain, 9 Desember 2026
+
+- Firebase sempat menandai domain **Connected**, tetapi `outreach.byrhys.online` dikonfigurasi sebagai redirect 301 ke `www.outreach.byrhys.online`, sedangkan nama `www` tersebut tidak memiliki DNS. Inilah penyebab browser menampilkan `DNS_PROBE_FINISHED_NXDOMAIN`.
+- Pengaturan domain diubah menjadi **Serve traffic from this domain**. Firebase menampilkan **Custom / Connected**. Build yang sama di-deploy ulang ke Firebase Hosting untuk memperbarui respons edge.
+- Sesudah deploy ulang, pemeriksaan HTTPS tanpa parameter untuk `/`, `/privacy`, dan `/terms` masing-masing mengembalikan `200 OK`. Browser yang sudah menyimpan redirect 301 lama mungkin masih perlu memakai tab privat atau URL dengan parameter baru sampai cache redirectnya berakhir.
+- Permintaan verifikasi ulang Branding Google sudah diajukan setelah ketiga URL responsif; saat pemeriksaan terakhir statusnya **Verification in progress**. Persetujuan Branding dan verifikasi scope belum diklaim selesai.
+
 ## Verifikasi
 
+- Pemeriksaan ulang setelah perbaikan domain 9 Desember 2026: `npm run typecheck`, `npm run lint`, `npm run build`, dan `npm test` lulus (3 berkas, 12 tes). Build masih memperingatkan ukuran chunk. Pemeriksaan HTTP nyata pada subdomain untuk `/`, `/privacy`, dan `/terms` masing-masing 200; login OAuth dan pengiriman Gmail belum diuji.
 - Pemeriksaan ulang 9 Desember 2026 setelah pembaruan konfigurasi OAuth: `npm run typecheck`, `npm run lint`, `npm run build`, dan `npm test` lulus (3 berkas, 12 tes). Build masih memberi peringatan ukuran chunk untuk dependensi ExcelJS dan PDF/PNG. Pemeriksaan ini tidak menguji login atau pengiriman Gmail nyata pada subdomain.
 - `npm run typecheck` — lulus.
 - `npm run lint` — lulus.

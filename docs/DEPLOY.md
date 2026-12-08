@@ -42,6 +42,8 @@ Situs uji saat ini memakai proyek Firebase `development` (`dev-75173`) pada pake
 
 Domain kustom saat ini menggunakan nameserver Vercel. Record CNAME `outreach` → `dev-75173.web.app` harus dikelola di DNS Vercel; record pada panel Jagoan Hosting tidak aktif untuk domain ini. Tunggu status Firebase **Connected** dan pastikan `https://outreach.byrhys.online/`, `/privacy`, serta `/terms` terbuka tanpa peringatan sertifikat. Setelah itu ulangi **Verify branding** pada Google Auth Platform. Pemeriksaan 9 Desember 2026 gagal karena URL halaman utama dan privasi belum responsif selama sertifikat Firebase masih diterbitkan. Lanjutkan verifikasi data access Google setelah Branding lolos.
 
+Per 9 Desember 2026, domain sudah **Custom / Connected** dan ketiga URL tersebut mengembalikan HTTP 200 setelah pengaturan Firebase diubah dari redirect ke `www.outreach.byrhys.online` menjadi **Serve traffic from this domain**, lalu Hosting di-deploy ulang. Redirect lama bisa masih tersimpan sebagai 301 pada browser yang sebelumnya membuka situs; coba tab privat atau URL dengan parameter baru untuk membedakan cache browser dari respons server. Verifikasi ulang Branding Google sedang berjalan.
+
 **Jangan mengaktifkan App Hosting atau Cloud Functions** bila Anda ingin tetap pada Spark tanpa billing. Website ini tidak memerlukan keduanya. Jika kuota Firebase Hosting gratis habis, website dapat dibatasi; periksa penggunaan pada Firebase Console.
 
 ## 4. Uji penerimaan sebelum publik
