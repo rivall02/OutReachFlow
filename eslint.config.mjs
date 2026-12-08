@@ -1,4 +1,10 @@
-import { defineConfig, globalIgnores } from 'eslint/config';
-import nextVitals from 'eslint-config-next/core-web-vitals';
-import nextTs from 'eslint-config-next/typescript';
-export default defineConfig([...nextVitals,...nextTs,globalIgnores(['.next/**','node_modules/**'])]);
+import js from '@eslint/js';
+import tseslint from 'typescript-eslint';
+import reactHooks from 'eslint-plugin-react-hooks';
+
+export default tseslint.config(
+  {ignores:['dist/**','node_modules/**','preview-*.png']},
+  js.configs.recommended,
+  ...tseslint.configs.recommended,
+  {files:['browser/**/*.{ts,tsx}'],plugins:{'react-hooks':reactHooks},rules:{...reactHooks.configs.recommended.rules}}
+);
