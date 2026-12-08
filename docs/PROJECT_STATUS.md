@@ -7,6 +7,12 @@
 - Pengiriman individual memakai Web Locks untuk mencegah dua worker pada akun/browser yang sama. Status `sending` tanpa message ID dipulihkan menjadi `send_status_unknown`; rekonsiliasi Gmail Sent tidak melakukan send ulang. Drive memakai ID yang dipesan sebelum upload; Sheets membaca ulang baris setelah menulis. Mode dry-run berhenti sebelum efek nyata.
 - Logo yang disediakan pengguna dipasang sebagai logo utama dan favicon. Halaman privasi dan ketentuan versi browser tersedia tanpa login. Panduan Firebase Hosting Spark berada di `docs/DEPLOY.md`.
 
+## Hosting uji, 9 Desember 2026
+
+- Firebase ditambahkan ke proyek Google Cloud `development` (`dev-75173`) dengan Google Analytics nonaktif. Proyek tertera pada paket Spark.
+- Build `deploy` diunggah ke Firebase Hosting `https://dev-75173.web.app`. CLI melaporkan rilis berhasil; HTTP untuk `/`, `/privacy`, dan `/terms` masing-masing 200.
+- Situs sudah dapat dibuka publik, tetapi login dari domain Hosting belum dinyatakan berhasil sampai Authorized JavaScript origin OAuth tersimpan dan diuji. Scope Google masih berstatus Testing; uji Gmail nyata pada versi browser belum dilakukan.
+
 ## Verifikasi
 
 - `npm run typecheck` — lulus.

@@ -36,6 +36,8 @@ npx firebase-tools use --add
 npx firebase-tools deploy --only hosting
 ```
 
+Situs uji saat ini memakai proyek Firebase `development` (`dev-75173`) pada paket Spark. Setelah `npm run build`, jalankan `firebase deploy --only hosting --project dev-75173`. URL Hosting: `https://dev-75173.web.app`. Perubahan kode belum terbit sampai build dan deploy diulang.
+
 `firebase.json` melayani `dist/` dan mengarahkan `/privacy` serta `/terms` ke aplikasi web. Setelah deploy, masukkan origin `https://<project-id>.web.app` (dan domain kustom bila ada) ke OAuth Authorized JavaScript origins, lalu uji login dari URL final.
 
 **Jangan mengaktifkan App Hosting atau Cloud Functions** bila Anda ingin tetap pada Spark tanpa billing. Website ini tidak memerlukan keduanya. Jika kuota Firebase Hosting gratis habis, website dapat dibatasi; periksa penggunaan pada Firebase Console.
