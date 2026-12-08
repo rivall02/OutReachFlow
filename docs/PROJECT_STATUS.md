@@ -11,10 +11,19 @@
 
 - Firebase ditambahkan ke proyek Google Cloud `development` (`dev-75173`) dengan Google Analytics nonaktif. Proyek tertera pada paket Spark.
 - Build `deploy` diunggah ke Firebase Hosting `https://dev-75173.web.app`. CLI melaporkan rilis berhasil; HTTP untuk `/`, `/privacy`, dan `/terms` masing-masing 200.
-- Situs sudah dapat dibuka publik, tetapi login dari domain Hosting belum dinyatakan berhasil sampai Authorized JavaScript origin OAuth tersimpan dan diuji. Scope Google masih berstatus Testing; uji Gmail nyata pada versi browser belum dilakukan.
+- Situs sudah dapat dibuka melalui URL Firebase bawaan. Login dan pengiriman Gmail nyata pada versi browser belum diuji end-to-end.
+
+## Domain dan OAuth, 9 Desember 2026
+
+- Nameserver `byrhys.online` aktif di Vercel, bukan pada zona DNS Jagoan Hosting. CNAME khusus `outreach.byrhys.online` → `dev-75173.web.app` tersimpan di Vercel; Google Public DNS mengembalikan CNAME tersebut dan alamat Firebase `199.36.158.100`.
+- Firebase Hosting menampilkan **Minting certificate** setelah halaman dimuat ulang. Akses `https://outreach.byrhys.online` masih memunculkan peringatan sertifikat browser. Pemeriksaan ACME sebelumnya sempat melihat IP wildcard Vercel dan memberi status **Needs setup**; jangan anggap domain sudah siap sampai HTTPS normal.
+- Google Auth Platform Branding menyimpan halaman utama `https://outreach.byrhys.online/`, privasi `/privacy`, dan ketentuan `/terms`.
+- Klien OAuth menyimpan Authorized JavaScript origins `https://dev-75173.web.app`, `http://localhost:3000`, dan `https://outreach.byrhys.online`; redirect URI lokal `http://localhost:3000/api/auth/callback` dipertahankan dan URI publik `https://outreach.byrhys.online/api/auth/callback` ditambahkan. Versi browser memakai token client tanpa redirect server; URI publik tersebut belum memiliki handler backend.
+- Audiens OAuth **External / In production**. Akun baru tidak perlu didaftarkan sebagai test user, tetapi scope sensitif/restricted belum diverifikasi Google dan batas 100 pengguna baru masih berlaku. Google Branding verification gagal karena URL halaman utama dan privasi subdomain belum responsif saat sertifikat HTTPS belum terbit. Data access verification belum dapat dimulai sebelum Branding berhasil.
 
 ## Verifikasi
 
+- Pemeriksaan ulang 9 Desember 2026 setelah pembaruan konfigurasi OAuth: `npm run typecheck`, `npm run lint`, `npm run build`, dan `npm test` lulus (3 berkas, 12 tes). Build masih memberi peringatan ukuran chunk untuk dependensi ExcelJS dan PDF/PNG. Pemeriksaan ini tidak menguji login atau pengiriman Gmail nyata pada subdomain.
 - `npm run typecheck` — lulus.
 - `npm run lint` — lulus.
 - `npm run build` — lulus; Vite memperingatkan ukuran chunk ExcelJS dan perender PDF/PNG yang dimuat saat digunakan.
@@ -26,7 +35,7 @@
 ## Batasan sebelum penggunaan publik
 
 - Pengiriman Gmail nyata pada arsitektur browser **belum diuji end-to-end**. Jangan menyebut versi ini siap produksi sampai uji satu penerima milik sendiri berhasil dari Gmail hingga Sheets.
-- Google OAuth origin produksi belum dikonfigurasi. Verifikasi scope Gmail/Drive untuk publik belum selesai. Hosting statis tidak menghilangkan syarat Google tersebut.
+- Origin OAuth publik sudah dikonfigurasi, tetapi HTTPS domain kustom dan verifikasi Branding belum selesai. Verifikasi scope Gmail/Drive untuk publik belum selesai; status Production sendiri tidak menghapus peringatan aplikasi belum diverifikasi atau batas 100 pengguna.
 - Browser harus tetap terbuka dan perangkat aktif. Token model browser tidak menyediakan refresh token; pengguna perlu memberi izin ulang saat token habis.
 - Pencarian email otomatis dari situs luar tidak tersedia pada arsitektur tanpa backend. Tombol pencarian membuka sumber publik untuk tinjau manual.
 - Data batch bersifat lokal per browser/perangkat. Tidak ada sinkronisasi cloud atau migrasi otomatis dari database SQLite branch `local`.

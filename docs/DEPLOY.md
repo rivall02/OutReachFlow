@@ -5,8 +5,8 @@ Branch `deploy` menayangkan antarmuka dan berkas JavaScript saja. Web Worker, ch
 ## 1. Siapkan Google OAuth
 
 - Gunakan proyek Google yang mengaktifkan **Gmail API**, **Google Drive API**, dan **Google Sheets API**.
-- Buat OAuth Client ID tipe **Web application**. Masukkan domain final website di **Authorized JavaScript origins**, misalnya `https://nama-proyek.web.app`. Model token browser ini tidak memakai redirect URI server atau Client Secret.
-- Atur consent screen untuk pengguna yang dituju. Scope yang dipakai: `gmail.send`, `gmail.readonly`, `drive`, `spreadsheets`. Untuk penggunaan publik, lakukan proses verifikasi Google untuk scope yang diperlukan. Akun dengan status Testing hanya dapat diakses test users dan token dapat perlu diperbarui lebih sering.
+- Buat OAuth Client ID tipe **Web application**. Masukkan domain final website di **Authorized JavaScript origins**, misalnya `https://nama-proyek.web.app`. Model token browser ini tidak memakai redirect URI server atau Client Secret. Pada klien saat ini, origin Firebase, `http://localhost:3000`, dan `https://outreach.byrhys.online` sudah tersimpan. Redirect URI lokal dan subdomain juga tercatat di klien OAuth, tetapi versi browser tidak memakai keduanya; `/api/auth/callback` pada Hosting statis bukan endpoint backend.
+- Atur consent screen untuk pengguna yang dituju. Scope yang dipakai: `gmail.send`, `gmail.readonly`, `drive`, `spreadsheets`. Aplikasi saat ini berstatus **External / In production**, sehingga pengguna tidak perlu didaftarkan sebagai test user. Verifikasi Google untuk Branding dan scope belum selesai; sampai disetujui, pengguna dapat melihat peringatan aplikasi belum diverifikasi dan proyek dibatasi 100 pengguna baru.
 - **Jangan** masukkan Client Secret atau refresh token dalam repository, GitHub Actions, maupun berkas website.
 
 ## 2. Bangun website
@@ -39,6 +39,8 @@ npx firebase-tools deploy --only hosting
 Situs uji saat ini memakai proyek Firebase `development` (`dev-75173`) pada paket Spark. Setelah `npm run build`, jalankan `firebase deploy --only hosting --project dev-75173`. URL Hosting: `https://dev-75173.web.app`. Perubahan kode belum terbit sampai build dan deploy diulang.
 
 `firebase.json` melayani `dist/` dan mengarahkan `/privacy` serta `/terms` ke aplikasi web. Setelah deploy, masukkan origin `https://<project-id>.web.app` (dan domain kustom bila ada) ke OAuth Authorized JavaScript origins, lalu uji login dari URL final.
+
+Domain kustom saat ini menggunakan nameserver Vercel. Record CNAME `outreach` → `dev-75173.web.app` harus dikelola di DNS Vercel; record pada panel Jagoan Hosting tidak aktif untuk domain ini. Tunggu status Firebase **Connected** dan pastikan `https://outreach.byrhys.online/`, `/privacy`, serta `/terms` terbuka tanpa peringatan sertifikat. Setelah itu ulangi **Verify branding** pada Google Auth Platform. Pemeriksaan 9 Desember 2026 gagal karena URL halaman utama dan privasi belum responsif selama sertifikat Firebase masih diterbitkan. Lanjutkan verifikasi data access Google setelah Branding lolos.
 
 **Jangan mengaktifkan App Hosting atau Cloud Functions** bila Anda ingin tetap pada Spark tanpa billing. Website ini tidak memerlukan keduanya. Jika kuota Firebase Hosting gratis habis, website dapat dibatasi; periksa penggunaan pada Firebase Console.
 
