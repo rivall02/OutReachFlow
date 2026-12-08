@@ -1,5 +1,10 @@
 # Status proyek
 
+## Branch local, 8 Desember 2026
+
+- Branch `local` mempertahankan versi Next.js, SQLite, dan worker yang berjalan pada komputer pengguna. Halaman `/privacy` dan `/terms` berbahasa Indonesia menjelaskan pemrosesan data serta tanggung jawab pengguna pada versi lokal; tautan tersedia di layar masuk dan sidebar.
+- Verifikasi setelah perubahan: `npm run build`, `npm run typecheck`, `npm run lint`, dan `npm test` lulus; 9 berkas tes, 23 tes.
+
 ## Persiapan branch deploy, 4 Desember 2026
 
 - Branch `deploy` menyiapkan satu VPS dengan Docker Compose: web Next.js, satu worker, Caddy HTTPS, serta bind mount persisten untuk SQLite, flyer, EML, dan PNG.
