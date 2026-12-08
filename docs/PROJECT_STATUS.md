@@ -4,6 +4,8 @@
 
 - Branch `local` mempertahankan versi Next.js, SQLite, dan worker yang berjalan pada komputer pengguna. Halaman `/privacy` dan `/terms` berbahasa Indonesia menjelaskan pemrosesan data serta tanggung jawab pengguna pada versi lokal; tautan tersedia di layar masuk dan sidebar.
 - Verifikasi setelah perubahan: `npm run build`, `npm run typecheck`, `npm run lint`, dan `npm test` lulus; 9 berkas tes, 23 tes.
+- Logo `logo-nama` dari pengguna kini tampil pada layar masuk, sidebar, dan halaman legal. Logo tanpa nama menjadi favicon tab browser.
+- Setelah pemasangan logo: `npm run build`, `npm run typecheck`, dan `npm run lint` lulus; tes murni `social` dan `sheet-layout` lulus (2 berkas, 9 tes). Seluruh tes SQLite tidak dapat dijalankan ulang pada mesin ini karena `better-sqlite3` memerlukan Visual Studio C++ untuk Node 22/24; `npm ci --ignore-scripts` dipakai hanya untuk pemeriksaan kode dan build. Uji lengkap 9 berkas, 23 tes terakhir lulus pada commit sebelumnya.
 
 ## Persiapan branch deploy, 4 Desember 2026
 
