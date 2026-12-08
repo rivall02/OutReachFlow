@@ -1,111 +1,57 @@
-# Deploy OutreachFlow pada satu VPS
+# Deploy website statis OutreachFlow
 
-Panduan ini menyiapkan **satu server** untuk satu atau beberapa akun Google yang tercantum di `ALLOWED_GOOGLE_EMAILS`. Web dan satu worker memakai SQLite serta direktori berkas yang sama. Jangan jalankan worker kedua atau memindahkan SQLite WAL ke network filesystem. Ini belum menjadi arsitektur SaaS multi-server.
+Branch `deploy` menayangkan antarmuka dan berkas JavaScript saja. Web Worker, checkpoint IndexedDB, komposisi MIME, dan pembuatan PDF→PNG berlangsung pada browser pengguna. Gmail, Drive, dan Sheets diakses langsung dengan token yang diberikan pengguna. Tidak ada server Next.js, SQLite bersama, atau worker yang harus hidup di laptop pengelola.
 
-## Yang diperlukan
+## 1. Siapkan Google OAuth
 
-- VPS Linux dengan Docker Engine dan Docker Compose plugin, domain milik Anda, DNS A/AAAA menuju VPS, serta port 80 dan 443 terbuka.
-- Google Cloud OAuth **Web application** untuk produksi, dengan redirect URI `https://DOMAIN/api/auth/callback`; aktifkan Gmail API, Drive API, dan Sheets API.
-- Google OAuth consent screen sesuai pengguna yang akan login. Scope Gmail read dan Drive penuh yang dipakai proyek mungkin memerlukan verifikasi Google untuk pengguna publik. Status External Testing dapat membuat refresh token berumur tujuh hari.
-- Ruang disk untuk SQLite, flyer, EML, PNG, image container, dan backup. Worker menjalankan Chromium headless di dalam container.
+- Gunakan proyek Google yang mengaktifkan **Gmail API**, **Google Drive API**, dan **Google Sheets API**.
+- Buat OAuth Client ID tipe **Web application**. Masukkan domain final website di **Authorized JavaScript origins**, misalnya `https://nama-proyek.web.app`. Model token browser ini tidak memakai redirect URI server atau Client Secret.
+- Atur consent screen untuk pengguna yang dituju. Scope yang dipakai: `gmail.send`, `gmail.readonly`, `drive`, `spreadsheets`. Untuk penggunaan publik, lakukan proses verifikasi Google untuk scope yang diperlukan. Akun dengan status Testing hanya dapat diakses test users dan token dapat perlu diperbarui lebih sering.
+- **Jangan** masukkan Client Secret atau refresh token dalam repository, GitHub Actions, maupun berkas website.
 
-## 1. Siapkan kode dan konfigurasi
-
-```bash
-git clone --branch deploy https://github.com/rivall02/OutReachFlow.git
-cd OutReachFlow
-cp deploy.env.example deploy.env
-```
-
-Isi `deploy.env` di server:
-
-```dotenv
-APP_DOMAIN=outreach.domain-anda.com
-APP_URL=https://outreach.domain-anda.com
-ALLOWED_GOOGLE_EMAILS=admin@domain-anda.com
-GOOGLE_CLIENT_ID=client-id-produksi
-GOOGLE_CLIENT_SECRET=client-secret-produksi
-APP_ENCRYPTION_KEY=kunci-acak-minimal-32-karakter
-SEARCH_API_KEY=
-SEND_INTERVAL_SECONDS=60
-```
-
-Jangan salin contoh rahasia di atas secara harfiah. Gunakan kunci enkripsi acak. Jika Anda membawa database lokal dengan token Google terenkripsi, **gunakan `APP_ENCRYPTION_KEY` lama yang sama**. Jika memakai OAuth client Google yang berbeda, keluar dari sesi yang terbawa lalu login ulang di server agar refresh token sesuai client produksi. `deploy.env` diabaikan Git; batasi izinnya:
+## 2. Bangun website
 
 ```bash
-chmod 600 deploy.env
-mkdir -p runtime/data runtime/uploads runtime/evidence
-sudo chown -R 1000:1000 runtime
-docker compose --env-file deploy.env build
+npm ci
 ```
 
-Compose memakai image yang sama untuk web dan worker. Caddy meminta sertifikat HTTPS dan meneruskan trafik ke web. Saat pertama kali dijalankan, DNS harus sudah mengarah ke server.
-
-## 2. Pindahkan data lokal yang sudah ada (opsional)
-
-Lakukan tahap ini **sebelum** `docker compose up`. Di komputer lama, tunggu batch selesai, hentikan web dan worker, lalu jalankan:
-
-```powershell
-node scripts/export-local-data.mjs
-```
-
-Perintah membuat folder bertanggal di `deploy-export/` berisi snapshot SQLite yang dibuat melalui backup API, `uploads/`, dan `evidence/`. Folder ini berisi token Google terenkripsi dan konten email; kirim melalui jalur privat, jangan unggah ke Git atau ruang publik.
-
-Salin isi folder ekspor ke VPS sehingga tersusun seperti ini:
-
-```text
-runtime/data/outreachflow.db
-runtime/uploads/<user-id>/<batch-id>/...
-runtime/evidence/<user-id>/<batch-id>/...
-```
-
-Jangan salin file `.db-wal` atau `.db-shm` dari komputer lama; gunakan snapshot `outreachflow.db` dari ekspor. Setelah semua berkas tersalin:
+Isi `.env.local` dari `.env.example` dengan Client ID. Untuk produksi, set `VITE_GOOGLE_CLIENT_ID` di lingkungan build. Client ID memang terlihat pada JavaScript hasil build; ini normal untuk OAuth aplikasi browser. Pastikan origin yang dilayani cocok dengan daftar origin OAuth.
 
 ```bash
-sudo chown -R 1000:1000 runtime
-docker compose --env-file deploy.env run --rm --no-deps -e ALLOW_DATA_REBASE=yes web node scripts/rebase-storage-paths.mjs
+npm run typecheck
+npm run lint
+npm run build
+npm test
 ```
 
-Skrip migrasi memeriksa keberadaan setiap flyer, EML, dan PNG lebih dulu, lalu mengubah path Windows yang tersimpan di SQLite menjadi path `/app/...` dalam satu transaksi. Anda dapat menjalankannya ulang jika diperlukan.
+Hasil statis berada di `dist/`. Berkas `dist/` tidak memuat Client Secret, token pengguna, atau data batch.
 
-## 3. Nyalakan layanan
+## 3. Firebase Hosting paket Spark
+
+Firebase Hosting untuk situs statis dapat dipakai pada paket Spark tanpa Cloud Billing, selama berada dalam batas paket. Siapkan proyek Firebase melalui Console, lalu jalankan:
 
 ```bash
-docker compose --env-file deploy.env up -d
-docker compose --env-file deploy.env ps
-docker compose --env-file deploy.env logs --tail=100 web worker caddy
+npx firebase-tools login
+npx firebase-tools use --add
+npx firebase-tools deploy --only hosting
 ```
 
-Buka `APP_URL` dengan HTTPS, login memakai email yang diizinkan, dan periksa halaman **Pengaturan**: akun, folder Drive, tab Sheets, dan worker. Uji **dry-run** terlebih dahulu, lalu satu pesan nyata ke alamat Anda sendiri. Periksa Gmail Sent, EML, PNG, Drive, dan readback Sheets sebelum menjalankan batch lain.
+`firebase.json` melayani `dist/` dan mengarahkan `/privacy` serta `/terms` ke aplikasi web. Setelah deploy, masukkan origin `https://<project-id>.web.app` (dan domain kustom bila ada) ke OAuth Authorized JavaScript origins, lalu uji login dari URL final.
 
-## Backup dan pemulihan
+**Jangan mengaktifkan App Hosting atau Cloud Functions** bila Anda ingin tetap pada Spark tanpa billing. Website ini tidak memerlukan keduanya. Jika kuota Firebase Hosting gratis habis, website dapat dibatasi; periksa penggunaan pada Firebase Console.
 
-Untuk backup konsisten yang sederhana pada satu VPS, hentikan kedua proses yang mengubah database dan berkas, arsipkan `runtime/`, lalu nyalakan lagi:
+## 4. Uji penerimaan sebelum publik
 
-```bash
-docker compose --env-file deploy.env stop worker web
-tar -czf "outreachflow-backup-$(date +%Y%m%d-%H%M%S).tar.gz" runtime
-docker compose --env-file deploy.env start web worker
-```
+1. Periksa `/privacy` dan `/terms` tanpa login.
+2. Login dengan akun Google pengirim uji dan simpan pengaturan Drive/Sheets uji.
+3. Jalankan dry-run satu penerima. Pastikan tidak ada email, EML, PNG, Drive file, atau baris Sheets nyata.
+4. Dengan izin penerima uji milik sendiri, kirim **satu** pesan nyata. Cocokkan Gmail Sent, isi dan lampiran EML, PNG, file Drive, serta baris Sheets.
+5. Uji tutup tab ketika tahap aman berjalan dan pastikan checkpoint dapat dilanjutkan. Jangan memaksa uji putus jaringan tepat saat Gmail menerima send pada akun orang lain; gunakan akun sendiri dan periksa status tidak pasti.
 
-Pindahkan arsip terenkripsi ke lokasi backup terpisah, batasi aksesnya, dan uji pemulihan secara berkala. Backup ini berisi token OAuth terenkripsi, email asli, dan lampiran; simpan juga `APP_ENCRYPTION_KEY` secara terpisah di tempat aman. Untuk pemulihan, hentikan layanan, pulihkan `runtime/` dari arsip, sesuaikan kepemilikan ke UID 1000, lalu nyalakan kembali. Jangan menggabungkan dua snapshot database yang berbeda.
+## Batasan desain ini
 
-## Pembaruan kode
-
-Tunggu batch selesai atau **jeda** batch sebelum mengganti image, terutama bila ada status pengiriman yang belum pasti:
-
-```bash
-git pull origin deploy
-docker compose --env-file deploy.env build
-docker compose --env-file deploy.env up -d
-docker compose --env-file deploy.env ps
-```
-
-Worker menangani `SIGTERM` dan menyelesaikan tahap yang sedang diproses sebelum keluar. Compose memberi waktu hingga tiga menit. Jika proses terputus saat Gmail menerima request tetapi sebelum message ID tersimpan, status akan meminta rekonsiliasi Gmail Sent; sistem tidak mengirim ulang otomatis.
-
-## Batasan versi ini
-
-- Hanya satu VPS dan satu worker; SQLite WAL serta direktori berkas harus berada pada disk persisten di host yang sama.
-- PNG adalah render aplikasi dari MIME Gmail Sent, bukan tangkapan layar antarmuka Gmail. PDF perantara hanya ada dalam memori.
-- Google OAuth untuk pengguna publik memerlukan pekerjaan verifikasi dan kebijakan data. Deploy ini ditujukan untuk akun yang ada dalam daftar izin.
-- Docker belum tersedia pada mesin pengembangan saat branch ini disiapkan, jadi build image dan uji HTTPS pertama harus dilakukan di VPS.
+- Browser dan perangkat pengguna harus aktif selama automasi. Pekerjaan tidak berjalan setelah tab ditutup.
+- Token browser tidak memiliki refresh token; pengguna perlu memberi izin ulang setelah token habis.
+- Data batch dan lampiran berada pada browser/perangkat tempat dibuat, tidak otomatis tersinkron antarperangkat. Pengguna harus melindungi serta mencadangkan data lokalnya.
+- Pencarian alamat otomatis dari situs luar belum tersedia. Pengguna membuka sumber publik dan menyetujui alamat sendiri.
+- Penggunaan publik bergantung pada persetujuan OAuth Google. Deploy statis yang berhasil belum berarti izin Gmail/Drive sudah disetujui untuk semua pengguna.
