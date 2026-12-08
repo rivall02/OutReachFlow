@@ -7,7 +7,7 @@
 - Logo `logo-nama` dari pengguna kini tampil pada layar masuk, sidebar, dan halaman legal. Logo tanpa nama menjadi favicon tab browser.
 - Setelah pemasangan logo: `npm run build`, `npm run typecheck`, dan `npm run lint` lulus; tes murni `social` dan `sheet-layout` lulus (2 berkas, 9 tes). Seluruh tes SQLite tidak dapat dijalankan ulang pada mesin ini karena `better-sqlite3` memerlukan Visual Studio C++ untuk Node 22/24; `npm ci --ignore-scripts` dipakai hanya untuk pemeriksaan kode dan build. Uji lengkap 9 berkas, 23 tes terakhir lulus pada commit sebelumnya.
 
-## Persiapan branch deploy, 4 Desember 2026
+## Riwayat rancangan VPS sebelum pemisahan branch, 4 Desember 2026
 
 - Branch `deploy` menyiapkan satu VPS dengan Docker Compose: web Next.js, satu worker, Caddy HTTPS, serta bind mount persisten untuk SQLite, flyer, EML, dan PNG.
 - Startup produksi memeriksa domain, HTTPS, OAuth client, kunci enkripsi, dan daftar email Google yang boleh login. Worker juga menghentikan batch jika akun pengirim tidak ada dalam daftar izin.

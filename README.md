@@ -2,11 +2,11 @@
 
 OutreachFlow mengelola pencarian kontak, persetujuan penerima, pengiriman Gmail individual, bukti PNG dari pesan terkirim yang diverifikasi, unggahan Drive, dan pencatatan Sheets. Setiap instansi diproses sampai checkpoint terakhir sebelum instansi berikutnya. Antarmuka berbahasa Indonesia.
 
-Untuk menjalankan pada VPS dengan Docker, worker, volume persisten, dan HTTPS, ikuti [panduan deploy](docs/DEPLOY.md). Branch `deploy` berisi konfigurasi server; panduan lokal di bawah tetap dapat dipakai untuk pengembangan.
+Branch `local` ini digunakan pada komputer Anda sendiri dengan web Next.js, SQLite, dan worker lokal. Untuk website publik tanpa VPS pengelola, gunakan [branch `deploy`](https://github.com/rivall02/OutReachFlow/tree/deploy) yang menjalankan worker di browser pengunjung.
 
 ## Menjalankan lokal
 
-1. Gunakan Node.js 24+ dan Chrome yang terpasang di Windows.
+1. Gunakan Node.js 22+ dan Chrome yang terpasang di Windows. Pada Windows, pemasangan `better-sqlite3` dari sumber membutuhkan Visual Studio Build Tools dengan workload **Desktop development with C++** bila binary siap pakai tidak tersedia.
 2. Jalankan `npm install`.
 3. Salin `.env.example` menjadi `.env.local`, lalu isi `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, dan `APP_ENCRYPTION_KEY` (minimal 32 karakter acak). Jangan masukkan file tersebut ke Git.
 4. Jalankan `npm run dev` dan buka `http://localhost:3000`.

@@ -1,5 +1,7 @@
 # Deploy OutreachFlow pada satu VPS
 
+> Arsip rancangan server terdahulu. Branch `local` sekarang ditujukan untuk penggunaan pada komputer sendiri. Website publik tanpa VPS pengelola berada di [branch `deploy`](https://github.com/rivall02/OutReachFlow/tree/deploy) beserta panduan Firebase Hosting-nya.
+
 Panduan ini menyiapkan **satu server** untuk satu atau beberapa akun Google yang tercantum di `ALLOWED_GOOGLE_EMAILS`. Web dan satu worker memakai SQLite serta direktori berkas yang sama. Jangan jalankan worker kedua atau memindahkan SQLite WAL ke network filesystem. Ini belum menjadi arsitektur SaaS multi-server.
 
 ## Yang diperlukan
