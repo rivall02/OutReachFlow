@@ -1,57 +1,76 @@
 # OutreachFlow
 
-OutreachFlow mengelola pencarian kontak, persetujuan penerima, pengiriman Gmail individual, bukti PNG dari pesan terkirim yang diverifikasi, unggahan Drive, dan pencatatan Sheets. Setiap instansi diproses sampai checkpoint terakhir sebelum instansi berikutnya. Antarmuka berbahasa Indonesia.
+OutreachFlow membantu menyiapkan outreach email individual: mengelola daftar instansi, meninjau alamat penerima, mengirim lewat Gmail, memverifikasi pesan di Gmail Sent, membuat bukti PNG dari pesan terverifikasi, mengunggahnya ke Google Drive, lalu mencatat hasil di Google Sheets. Antarmuka menggunakan bahasa Indonesia.
 
-Branch `local` ini digunakan pada komputer Anda sendiri dengan web Next.js, SQLite, dan worker lokal. Untuk website publik tanpa VPS pengelola, gunakan [branch `deploy`](https://github.com/rivall02/OutReachFlow/tree/deploy) yang menjalankan worker di browser pengunjung.
+**Sebelum memulai, baca [INSTALLER.txt](INSTALLER.txt).** Berkas itu mencantumkan semua perangkat lunak, akun, dan akses yang harus disiapkan. Branch `main` adalah versi Next.js, SQLite, dan worker yang berjalan di komputer Anda. [Branch `deploy`](https://github.com/rivall02/OutReachFlow/tree/deploy) adalah edisi web statis dengan worker di browser pengunjung.
 
-## Menjalankan lokal
+## 1. Siapkan prasyarat
 
-1. Gunakan Node.js 22+ dan Chrome yang terpasang di Windows. Pada Windows, pemasangan `better-sqlite3` dari sumber membutuhkan Visual Studio Build Tools dengan workload **Desktop development with C++** bila binary siap pakai tidak tersedia.
-2. Jalankan `npm install`.
-3. Salin `.env.example` menjadi `.env.local`, lalu isi `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, dan `APP_ENCRYPTION_KEY` (minimal 32 karakter acak). Jangan masukkan file tersebut ke Git.
-4. Jalankan `npm run dev` dan buka `http://localhost:3000`.
-5. Jalankan `npm run worker` di terminal lain selama automasi berlangsung.
+Pasang Git, Node.js 22 atau 24 beserta npm, dan Google Chrome. Node.js 24 LTS dapat dipakai. Pada Windows, siapkan juga Visual Studio Build Tools dengan workload **Desktop development with C++**: instalasi yang diuji di Windows ini memerlukannya untuk membangun `better-sqlite3`. Siapkan akun Google, proyek Google Cloud, folder Drive tujuan, dan spreadsheet tujuan. Brave Search API bersifat opsional. Rincian serta tautan unduh ada di [INSTALLER.txt](INSTALLER.txt).
 
-Server web dan worker memuat `.env.local` yang sama. Simpan file ini hanya di komputer Anda.
-Setelah memperbarui kode worker atau template bukti, mulai ulang proses `npm run worker`; proses yang sudah berjalan tetap memakai kode lama.
+Komputer harus tetap hidup dan **dua proses** aktif selama automasi: server web serta worker. SQLite, unggahan, EML, dan PNG disimpan di komputer ini. Direktori data dan `.env.local` diabaikan Git.
 
-Data SQLite, upload, EML asli, serta bukti PNG disimpan lokal di direktori yang diabaikan Git.
+## 2. Unduh kode dan pasang dependensi
 
-## Google Cloud
+```bash
+git clone https://github.com/rivall02/OutReachFlow.git
+cd OutReachFlow
+npm ci
+```
 
-Buat OAuth client bertipe Web application dan tambahkan redirect URI `http://localhost:3000/api/auth/callback`. Aktifkan Gmail API, Drive API, dan Sheets API. Konfigurasikan consent screen dan test users sesuai status aplikasi. Login meminta scope Gmail send/read, Drive, dan Sheets. Scope Drive penuh diperlukan pada versi ini agar folder Drive yang dipilih melalui URL dapat diperiksa dan ditulisi. Untuk penggunaan publik, proses verifikasi OAuth Google mungkin diperlukan.
+Jika `npm ci` gagal pada `better-sqlite3` di Windows, pasang C++ Build Tools sesuai `INSTALLER.txt`, buka terminal baru, lalu ulangi. Jangan gunakan `npm ci --ignore-scripts` untuk menjalankan aplikasi karena modul SQLite memerlukan binary native.
 
-Di Pengaturan, isi URL folder Drive, URL spreadsheet, nama tab, kolom nama instansi, kolom link bukti, dan baris awal data. Misalnya kolom `A` dan `B` dengan baris awal `6` berarti area data dimulai di A6/B6; baris 1–5 dibiarkan. Jika nama instansi sudah ada mulai baris 6, link diisi pada baris itu. Jika belum ada, data baru ditulis setelah baris berisi data terakhir dalam area tersebut. Aplikasi memeriksa akses folder dan tab sebelum menyimpan. Batch menyimpan snapshot tujuan tersebut; perubahan Pengaturan berlaku pada batch baru.
+## 3. Siapkan Google OAuth
 
-`SEARCH_API_KEY` opsional untuk Brave Search API. Tanpanya, discovery hanya memeriksa situs atau URL media sosial yang diberikan; hasil yang tidak ditemukan harus ditinjau manual. Pencarian tidak menebak alamat email. `SEND_INTERVAL_SECONDS` minimal 30 detik.
+1. Buat atau pilih proyek pada [Google Cloud Console](https://console.cloud.google.com/), lalu aktifkan **Gmail API**, **Google Drive API**, dan **Google Sheets API**.
+2. Konfigurasikan **Google Auth Platform**: nama aplikasi, email dukungan, audiens, dan cakupan. Bila masih berstatus *Testing*, tambahkan akun yang akan login sebagai test user. Izin Gmail/Drive dapat memerlukan verifikasi Google sebelum tersedia untuk pengguna umum.
+3. Buat OAuth Client ID bertipe **Web application**. Tambahkan `http://localhost:3000` pada **Authorized JavaScript origins** dan `http://localhost:3000/api/auth/callback` pada **Authorized redirect URIs**. Simpan Client ID dan Client Secret.
 
-## Alur penggunaan
+Aplikasi meminta izin `openid`, `email`, `profile`, `gmail.send`, `gmail.readonly`, `drive`, dan `spreadsheets`. Izin Drive dan Sheets saat ini luas karena aplikasi mengakses folder dan spreadsheet yang pengguna pilih. Tinjau izin tersebut di layar Google.
 
-1. Masuk dengan Google dan lengkapi Pengaturan.
-2. Buat batch dan isi instansi. Pada kolom media sosial, pilih platform (misalnya Instagram) di salah satu baris: pilihan itu langsung berlaku untuk semua baris dan baris baru. Isi username (`@akun` atau `akun`) masing-masing instansi; URL profil muncul otomatis. Pilih **URL langsung** untuk menempel tautan lengkap.
-3. Untuk tempel spreadsheet atau impor CSV/XLSX, urutan kolom: nama, username atau URL media sosial, situs, email. Username mengikuti pilihan platform terakhir; URL lengkap tetap memakai pilihan **URL langsung** sampai Anda mengubah platform bersama.
-4. Isi subjek dan isi email, lalu unggah flyer. Simpan draft.
-5. Jalankan pencarian, periksa sumber, lalu setujui alamat email. Jika instansi pernah dikirimi email, izinkan secara eksplisit sebelum menyimpan batch baru.
-6. Mulai automasi. Worker mengirim satu pesan, memverifikasinya di Gmail Sent, menyimpan MIME asli sebagai `.eml`, membuat PDF sementara dan merendernya menjadi PNG, mengunggah PNG ke Drive, mengisi dan memverifikasi Sheets, lalu mengambil instansi berikutnya. Tidak ada unggah PDF manual.
+## 4. Isi konfigurasi lokal
 
-Mode simulasi tidak membuat email, bukti, file Drive, atau baris Sheets nyata. Statusnya diberi label `Simulasi selesai`.
+Pada PowerShell jalankan `Copy-Item .env.example .env.local`; pada macOS/Linux jalankan `cp .env.example .env.local`. Lalu isi `.env.local`:
 
-## Keandalan dan batasan
+```dotenv
+APP_URL=http://localhost:3000
+GOOGLE_CLIENT_ID=client-id-dari-google
+GOOGLE_CLIENT_SECRET=client-secret-dari-google
+APP_ENCRYPTION_KEY=kunci-acak-minimal-32-karakter
+SEARCH_API_KEY=
+SEND_INTERVAL_SECONDS=60
+```
 
-Jika respons Gmail tidak pasti atau worker mati saat pengiriman, status menjadi `Status kirim tidak pasti`; sistem **tidak** mengirim ulang otomatis. Periksa folder Sent sebelum tindakan lanjutan. Jika pembuatan PNG, Drive, atau Sheets gagal setelah email terkirim, tombol coba lagi melanjutkan dari checkpoint tanpa mengirim ulang email.
+Buat kunci acak dengan `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`, lalu tempel hasilnya hanya ke `.env.local`. Jangan gunakan teks contoh atau bagikan rahasia di issue/PR. `SEARCH_API_KEY` adalah kunci Brave Search API opsional. Interval kirim minimal 30 detik. Server dan worker harus membaca konfigurasi yang sama.
 
-EML merupakan data pesan asli yang dikembalikan Gmail API setelah label Sent serta pengirim, penerima, subjek, isi, dan lampiran diverifikasi. PNG adalah render aplikasi dari pesan tersebut melalui PDF sementara, bukan hasil menu Cetak Gmail atau screenshot antarmuka Gmail. EML sumber dapat diunduh dari halaman Bukti. Jangan menggunakan batch nyata sebelum menguji tiga penerima milik sendiri dengan folder Drive dan spreadsheet uji.
+## 5. Jalankan aplikasi
 
-Worker berjalan lokal; komputer harus tetap hidup. Database lokal mencatat batch live yang selesai, tetapi salah satu pesan memiliki masalah format sebelum perbaikan baris baru. Pengiriman baru setelah perbaikan dan artefak Gmail/Drive/Sheets masih perlu diperiksa secara nyata; aplikasi belum dinyatakan siap produksi. Belum ada pemantauan bounce otomatis atau impor langsung Google Sheets.
+Pada terminal pertama jalankan `npm run dev`. Pada terminal kedua, dari folder repo yang sama, jalankan `npm run worker`. Buka `http://localhost:3000` dan klik **Masuk dengan Google**. Biarkan kedua terminal serta komputer aktif. Setelah kode worker berubah, mulai ulang `npm run worker`. Untuk server lokal dengan build produksi, gunakan `npm run build` lalu `npm run start` sebagai pengganti `npm run dev`; worker tetap terpisah.
 
-## Pengujian
+## 6. Gunakan OutreachFlow
 
-Jalankan `npm run typecheck`, `npm run lint`, `npm run build`, dan `npm test`. Tes simulasi memakai database temporer dan tidak menyentuh Gmail. Tes bukti memastikan byte EML asli tersimpan, PDF sementara dirender menjadi PNG beberapa halaman, dan konten eksternal tidak dimuat. Pengiriman nyata membutuhkan akun serta data uji yang Anda otorisasi.
+1. Di **Pengaturan**, isi URL folder Drive, URL spreadsheet, nama tab, kolom nama instansi, kolom tautan bukti, dan baris awal data. Misalnya kolom `A` dan `B` dengan baris awal `6` menggunakan A6/B6 dan baris berikutnya; baris 1–5 dibiarkan. Akun login harus punya akses tulis.
+2. Klik **Outreach baru**, beri nama batch, lalu masukkan instansi. Pilih platform media sosial untuk semua baris; username akan menjadi URL profil. Anda dapat memakai URL langsung atau impor CSV/XLSX dengan urutan kolom nama, username/URL media sosial, situs, email.
+3. Isi subjek dan pesan, tambahkan flyer bila perlu, lalu simpan draft. Tujuan Drive/Sheets disalin ke batch; perubahan Pengaturan berikutnya berlaku pada batch baru.
+4. Jalankan pencarian kontak dan buka **Tinjau penerima**. Periksa sumber serta alamat, isi alamat yang belum ditemukan, lalu setujui penerima yang benar. Sistem tidak menebak alamat email. Tanpa Brave Search API, pencarian terbatas pada situs atau URL media sosial yang diberikan.
+5. Jalankan **simulasi** dahulu. Simulasi tidak membuat email, bukti, file Drive, atau baris Sheets nyata. Setelah benar, mulai automasi nyata. Worker memproses satu penerima sampai semua tahap selesai sebelum berpindah.
+6. Periksa **Automasi**, **Bukti**, dan **Riwayat**. Bukti memuat EML asli dari Gmail Sent dan PNG yang dirender dari pesan terverifikasi melalui PDF sementara. PNG **bukan** screenshot Gmail atau hasil menu Cetak Gmail.
 
-## Masalah umum
+Uji pengiriman nyata ke alamat milik sendiri dahulu. Cocokkan Gmail Sent, PNG dan EML, file Drive, serta baris Sheets. Pengiriman baru dari awal dengan kode lokal ini masih membutuhkan uji penerimaan menyeluruh; lihat [status proyek](docs/PROJECT_STATUS.md).
 
-- Login gagal: periksa client ID/secret, redirect URI, dan test user di Google Cloud.
-- Drive tidak dapat ditulisi: pastikan folder milik akun login dan izin API telah diberikan.
-- Worker offline: jalankan `npm run worker` pada komputer lokal.
-- Pembuatan PNG gagal: pastikan Chrome tersedia, lalu coba tahap gagal. Pesan lebih dari 12 halaman akan berhenti tanpa mengirim ulang email.
-- Search tidak menemukan email: tambahkan situs resmi atau konfigurasi `SEARCH_API_KEY`, lalu tinjau hasil secara manual.
+## Jika ada masalah
+
+| Gejala | Yang diperiksa |
+| --- | --- |
+| Login Google gagal | Client ID/Secret, redirect URI persis sama, status consent screen, dan test user. |
+| Worker tidak aktif | Terminal `npm run worker`, `.env.local`, dan komputer tetap menyala. |
+| Drive/Sheets gagal | Izin akun, URL folder/spreadsheet, nama tab, serta kolom/baris awal. |
+| PNG gagal | Google Chrome terpasang; coba ulang tahap yang gagal. |
+| Email tidak ditemukan | Tambahkan situs resmi atau `SEARCH_API_KEY`, lalu tinjau manual. |
+| Status kirim tidak pasti | Periksa Gmail Sent melalui rekonsiliasi; sistem tidak mengirim ulang otomatis. |
+
+Jika PNG, Drive, atau Sheets gagal setelah email terkirim, gunakan **Coba tahap gagal** untuk melanjutkan checkpoint tanpa mengirim ulang. Jangan hapus data lokal saat ada batch aktif.
+
+## Pemeriksaan dan kontribusi
+
+Jalankan `npm run typecheck`, `npm run lint`, `npm run build`, dan `npm test` sebelum mengirim PR. Perubahan kontributor masuk lewat pull request dan memerlukan persetujuan code owner. Jangan sertakan data penerima, token, database, EML, atau bukti nyata dalam commit, issue, maupun PR. Kode berlisensi [ISC](LICENSE). Halaman [privasi](app/privacy/page.tsx) dan [ketentuan layanan](app/terms/page.tsx) tersedia dalam aplikasi.

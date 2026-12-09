@@ -1,0 +1,49 @@
+OUTREACHFLOW - BACA SEBELUM INSTALASI
+=====================================
+
+Berkas ini mencantumkan hal yang perlu dipasang atau disiapkan sebelum README.md.
+Branch main berjalan di komputer sendiri. Server web dan worker harus aktif.
+
+WAJIB DIPASANG
+1. Git untuk mengunduh repo dengan git clone.
+   Periksa: git --version
+   Unduh: https://git-scm.com/downloads
+
+2. Node.js 22 atau 24 (disarankan 24 LTS), termasuk npm.
+   Periksa: node --version dan npm --version
+   Unduh: https://nodejs.org/
+   Setelah memasang, buka terminal baru.
+
+3. Google Chrome untuk merender PDF sementara menjadi bukti PNG.
+   Unduh: https://www.google.com/chrome/
+
+WAJIB DISIAPKAN PADA WINDOWS UNTUK INSTALASI YANG TERUJI
+4. Visual Studio Build Tools, workload "Desktop development with C++".
+   npm ci pada Windows pengembangan ini gagal membangun better-sqlite3 tanpa
+   C++ Build Tools. Pada komputer lain binary siap pakai mungkin tersedia,
+   tetapi siapkan alat ini agar instalasi dapat diselesaikan.
+   Unduh: https://visualstudio.microsoft.com/visual-cpp-build-tools/
+   Setelah memasang, buka terminal baru dan ulangi npm ci.
+
+AKUN DAN KONFIGURASI WAJIB
+5. Akun Google pengirim yang memiliki akses tulis ke folder Google Drive dan
+   spreadsheet Google Sheets tujuan.
+6. Proyek Google Cloud dengan Gmail API, Google Drive API, dan Google Sheets API.
+7. Google Auth Platform / OAuth consent screen yang mengizinkan akun uji Anda.
+8. OAuth Client ID bertipe "Web application" dengan:
+   Authorized JavaScript origin: http://localhost:3000
+   Authorized redirect URI:  http://localhost:3000/api/auth/callback
+   Simpan Client ID dan Client Secret di .env.local sesuai README.md.
+9. Kunci enkripsi acak minimal 32 karakter untuk APP_ENCRYPTION_KEY.
+
+OPSIONAL
+10. Brave Search API key untuk pencarian kontak dari sumber publik.
+    Tanpanya, tinjau dan isi alamat email secara manual bila tidak ditemukan.
+
+TIDAK PERLU DIPASANG
+- Docker atau VPS untuk pemakaian branch main di komputer sendiri.
+- Paket npm global; dependensi dipasang dengan npm ci di folder repo.
+
+SELANJUTNYA
+Baca README.md mulai bagian "Unduh kode dan pasang dependensi". Jangan unggah
+.env.local, Client Secret, token, database, atau bukti email ke GitHub.

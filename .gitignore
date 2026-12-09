@@ -17,3 +17,4 @@ preview-*.png
 /runtime/
 /deploy.env
 /deploy-export/
+/.firebase/
