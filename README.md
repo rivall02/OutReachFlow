@@ -2,7 +2,7 @@
 
 OutreachFlow adalah website berbahasa Indonesia untuk menyiapkan outreach email individual. Setelah pengguna memberi izin Google dan menekan **Mulai automasi**, Web Worker pada browser pengguna mengirim satu pesan per instansi, memverifikasi isi MIME serta label Gmail Sent, menyimpan EML asli dan PNG hasil render PDF, mengunggah PNG ke Drive, lalu menulis serta membaca ulang baris Sheets.
 
-Branch `deploy` berisi website statis ini. Branch [`local`](https://github.com/rivall02/OutReachFlow/tree/local) mempertahankan versi Next.js + SQLite + worker lokal yang dijalankan melalui terminal.
+Branch `deploy` berisi website statis ini. Branch default [`main`](https://github.com/rivall02/OutReachFlow/tree/main) mempertahankan versi Next.js + SQLite + worker lokal yang dijalankan melalui terminal. Baca `INSTALLER.txt` pada `main` sebelum memasang edisi lokal.
 
 ## Menjalankan website secara lokal
 
