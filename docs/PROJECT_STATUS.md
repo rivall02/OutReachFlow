@@ -2,13 +2,13 @@
 
 ## Persiapan repo sumber terbuka, 9 Desember 2026
 
-- Isi branch `local` disiapkan sebagai branch default `main`. README diperluas menjadi panduan instalasi dan penggunaan; `INSTALLER.txt` mencantumkan prasyarat; lisensi ISC ditambahkan. Branch `deploy` tetap berisi edisi web statis.
+- Isi branch `local` menjadi branch default `main`; branch lama `local` dihapus dari GitHub. README diperluas menjadi panduan instalasi dan penggunaan; `INSTALLER.txt` mencantumkan prasyarat; lisensi ISC ditambahkan. Branch `deploy` tetap berisi edisi web statis. Repo kini publik, dan kedua branch mewajibkan PR serta review code owner bagi kontributor non-admin.
 - Pemeriksaan nama berkas seluruh riwayat Git tidak menemukan `.env.local`, database SQLite, direktori data/unggahan, atau kunci privat yang pernah ditrack. Pencarian pola umum token/kunci pada riwayat Git juga tidak menemukan kecocokan. Pemeriksaan ini bukan jaminan bahwa seluruh konten riwayat bebas data sensitif.
 - Pada Windows pengembangan dengan Node.js 24.22.3, `npm ci` gagal karena `better-sqlite3` perlu Visual Studio Build Tools dengan workload Desktop development with C++. `npm ci --ignore-scripts` berhasil untuk pemeriksaan statis, tetapi hasil itu **bukan** instalasi yang dapat menjalankan SQLite. Panduan instalasi menjelaskan kebutuhan Build Tools.
 - Dengan dependensi hasil `npm ci --ignore-scripts`, `npm run typecheck`, `npm run lint`, `npm run build`, dan `npm test` lulus (9 berkas, 23 tes). Pengujian ini tidak membuktikan bahwa aplikasi dapat dijalankan pada Windows ini sampai modul SQLite native terpasang.
 - `npm audit --omit=dev` masih melaporkan 7 temuan pada dependensi produksi (5 sedang, 2 tinggi), terutama rantai `exceljs`. Perlu pembaruan dependensi sebelum mengklaim siap produksi; perubahan tersebut belum termasuk dalam persiapan dokumentasi ini.
 
-## Branch local, 8 Desember 2026
+## Edisi lokal (sekarang branch main), 8 Desember 2026
 
 - Branch `local` mempertahankan versi Next.js, SQLite, dan worker yang berjalan pada komputer pengguna. Halaman `/privacy` dan `/terms` berbahasa Indonesia menjelaskan pemrosesan data serta tanggung jawab pengguna pada versi lokal; tautan tersedia di layar masuk dan sidebar.
 - Verifikasi setelah perubahan: `npm run build`, `npm run typecheck`, `npm run lint`, dan `npm test` lulus; 9 berkas tes, 23 tes.
