@@ -49,6 +49,8 @@
 
 ## Batasan sebelum penggunaan publik
 
+- Pemeriksaan khusus masalah verifikasi merek pada 9 Desember 2026: URL beranda dan privasi kini mengembalikan HTTP 200, TLS valid, dan HTML awal berisi konten yang dapat dibaca tanpa JavaScript. Build menyiapkan halaman privasi/ketentuan statis dan Firebase melayaninya pada rute publik. Deploy Firebase berhasil. Pengajuan ulang di Google Auth Platform tetap mengembalikan temuan lama “URL tidak responsif”; status merek di Pusat Verifikasi masih belum disetujui. Formulir banding tambahan terbuka tetapi tombol Konfirmasi tetap nonaktif, sehingga tidak ada banding yang terkirim. Jangan klaim Branding sudah terverifikasi. `npm run typecheck`, `npm run lint`, `npm run build`, dan `npm test` lulus (12 tes); build tetap memperingatkan chunk besar.
+
 - Pengiriman Gmail nyata pada arsitektur browser **belum diuji end-to-end**. Jangan menyebut versi ini siap produksi sampai uji satu penerima milik sendiri berhasil dari Gmail hingga Sheets.
 - Origin OAuth publik sudah dikonfigurasi, tetapi HTTPS domain kustom dan verifikasi Branding belum selesai. Verifikasi scope Gmail/Drive untuk publik belum selesai; status Production sendiri tidak menghapus peringatan aplikasi belum diverifikasi atau batas 100 pengguna.
 - Browser harus tetap terbuka dan perangkat aktif. Token model browser tidak menyediakan refresh token; pengguna perlu memberi izin ulang saat token habis.

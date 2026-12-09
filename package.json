@@ -5,7 +5,7 @@
   "scripts": {
     "test": "vitest run --config vitest.config.ts",
     "dev": "vite --host 127.0.0.1",
-    "build": "vite build",
+    "build": "vite build && node scripts/prerender.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint": "eslint browser lib tests vite.config.ts vitest.config.ts"
