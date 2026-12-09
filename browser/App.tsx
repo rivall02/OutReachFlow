@@ -58,7 +58,7 @@ function WorkspaceApp(){
   function setRow(index:number,key:keyof RowInput,value:string){setRows(old=>old.map((row,i)=>i===index?{...row,[key]:value}:row));}
   async function importFile(file:File){try{
     let values:string[][]=[];
-    if(file.name.toLowerCase().endsWith('.xlsx')){const ExcelJS=(await import('exceljs')).default;const book=new ExcelJS.Workbook();await book.xlsx.load(await file.arrayBuffer());const sheet=book.worksheets[0];sheet.eachRow(row=>values.push([1,2,3,4].map(i=>String(row.getCell(i).text||'').trim())));}
+    if(file.name.toLowerCase().endsWith('.xlsx')){const {readSheet}=await import('read-excel-file/browser');const sheet=await readSheet(file);values=sheet.map(row=>[0,1,2,3].map(i=>String(row[i]??'').trim()));}
     else{const Papa=(await import('papaparse')).default;const text=await file.text();const parsed=Papa.parse<string[]>(text,{delimiter:file.name.toLowerCase().endsWith('.tsv')?'\t':'',skipEmptyLines:true});if(parsed.errors.length)throw new Error(`CSV baris ${(parsed.errors[0].row??0)+1}: ${parsed.errors[0].message}`);values=parsed.data.map(row=>row.map(item=>item.trim()));}
     const imported=values.map(value=>({name:value[0]||'',...importedSocial(value[1]||''),website:value[2]||'',email:value[3]||''})).filter(row=>row.name&&row.name.toLowerCase()!=='instansi').map(row=>({...row,platform:row.platform||platform}));
     setRows(old=>[...old.filter(row=>row.name),...imported]);setNotice(`${imported.length} instansi diimpor. Tinjau semua data sebelum pengiriman.`);

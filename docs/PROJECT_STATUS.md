@@ -43,7 +43,7 @@
 - `npm run lint` — lulus.
 - `npm run build` — lulus; Vite memperingatkan ukuran chunk ExcelJS dan perender PDF/PNG yang dimuat saat digunakan.
 - `npm test` — 3 berkas, 12 tes lulus.
-- `npm audit --omit=dev` melaporkan 7 temuan pada rantai dependensi `exceljs` untuk impor XLSX (2 high, 5 moderate). Impor XLSX saat ini dijalankan di browser, tetapi dependensi tersebut perlu diganti atau diperbarui sebelum klaim siap produksi.
+- Pembaca XLSX `exceljs` diganti `read-excel-file/browser` tanpa mengubah format kolom impor. `npm audit --omit=dev` sekarang melaporkan **0 kerentanan**. Typecheck, lint, build, dan 12 tes lulus setelah penggantian. Detector Impeccable pada berkas yang berubah melaporkan `[]`; tidak ada perubahan visual untuk diaudit dengan Unslop. Impor XLSX nyata masih perlu diuji dengan berkas pengguna sebelum klaim siap produksi.
 - Uji Chromium lokal dengan Google API tiruan: login, membuat draft, menyetujui satu penerima, lalu menyelesaikan dry-run tanpa galat JavaScript. Uji ini tidak mengirim email nyata.
 - Uji PNG sintetik pada Chromium lokal menghasilkan PNG dari PDF sementara dengan teks Unicode, emoji, dan baris baru yang terbaca; ini belum menguji Gmail nyata.
 

@@ -15,7 +15,6 @@
   "license": "ISC",
   "type": "module",
   "dependencies": {
-    "exceljs": "^4.4.0",
     "html2canvas": "^1.4.1",
     "idb": "^8.0.4",
     "jspdf": "^4.2.1",
@@ -24,7 +23,8 @@
     "pdfjs-dist": "^6.5.438",
     "postal-mime": "^4.2.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "read-excel-file": "^9.3.25"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
