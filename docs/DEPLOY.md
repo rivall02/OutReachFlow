@@ -44,6 +44,8 @@ Domain kustom saat ini menggunakan nameserver Vercel. Record CNAME `outreach` â†
 
 Per 9 Desember 2026, domain sudah **Custom / Connected** dan ketiga URL tersebut mengembalikan HTTP 200 setelah pengaturan Firebase diubah dari redirect ke `www.outreach.byrhys.online` menjadi **Serve traffic from this domain**, lalu Hosting di-deploy ulang. Redirect lama bisa masih tersimpan sebagai 301 pada browser yang sebelumnya membuka situs; coba tab privat atau URL dengan parameter baru untuk membedakan cache browser dari respons server. Verifikasi ulang Branding Google sedang berjalan.
 
+Untuk memulihkan browser yang menyimpan redirect lama, domain `www.outreach.byrhys.online` telah ditambahkan di Firebase sebagai redirect ke `outreach.byrhys.online`. Vercel DNS memiliki CNAME `www.outreach` â†’ `dev-75173.web.app`. Tunggu Firebase mengubah status alias dari **Needs setup** menjadi **Connected** dan menerbitkan sertifikat HTTPS. Sebelum itu, alamat `www` masih bisa menampilkan galat sertifikat; gunakan alamat utama pada tab privat atau dengan parameter URL baru.
+
 **Jangan mengaktifkan App Hosting atau Cloud Functions** bila Anda ingin tetap pada Spark tanpa billing. Website ini tidak memerlukan keduanya. Jika kuota Firebase Hosting gratis habis, website dapat dibatasi; periksa penggunaan pada Firebase Console.
 
 ## 4. Uji penerimaan sebelum publik

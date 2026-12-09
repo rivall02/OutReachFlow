@@ -28,8 +28,15 @@
 - Sesudah deploy ulang, pemeriksaan HTTPS tanpa parameter untuk `/`, `/privacy`, dan `/terms` masing-masing mengembalikan `200 OK`. Browser yang sudah menyimpan redirect 301 lama mungkin masih perlu memakai tab privat atau URL dengan parameter baru sampai cache redirectnya berakhir.
 - Permintaan verifikasi ulang Branding Google sudah diajukan setelah ketiga URL responsif; saat pemeriksaan terakhir statusnya **Verification in progress**. Persetujuan Branding dan verifikasi scope belum diklaim selesai.
 
+## Alias www untuk redirect lama, 9 Desember 2026
+
+- Firebase Hosting ditambah domain `www.outreach.byrhys.online` dengan mode redirect ke `outreach.byrhys.online`. Vercel DNS ditambah CNAME `www.outreach` → `dev-75173.web.app` (TTL 60). Nameserver otoritatif Vercel dan Google Public DNS sudah mengembalikan record tersebut.
+- Saat pemeriksaan terakhir Firebase masih menampilkan **Needs setup / Records not yet detected**. HTTPS `www.outreach.byrhys.online` belum valid karena sertifikat untuk alias belum terbit (`curl` gagal verifikasi nama sertifikat). Jangan klaim alias siap sampai Firebase **Connected** dan permintaan HTTPS ke `www` berakhir pada alamat utama tanpa galat sertifikat.
+- Alamat utama `https://outreach.byrhys.online/` tetap mengembalikan `200 OK` dengan sertifikat valid. Alias ini ditujukan untuk Chrome yang masih menyimpan redirect 301 lama.
+
 ## Verifikasi
 
+- Pemeriksaan setelah penambahan alias `www` 9 Desember 2026: `npm run typecheck`, `npm run lint`, `npm run build`, dan `npm test` lulus (3 berkas, 12 tes). Build masih memperingatkan ukuran chunk. DNS `www` terbit, tetapi HTTPS alias belum valid dan Firebase masih **Needs setup**.
 - Pemeriksaan ulang setelah perbaikan domain 9 Desember 2026: `npm run typecheck`, `npm run lint`, `npm run build`, dan `npm test` lulus (3 berkas, 12 tes). Build masih memperingatkan ukuran chunk. Pemeriksaan HTTP nyata pada subdomain untuk `/`, `/privacy`, dan `/terms` masing-masing 200; login OAuth dan pengiriman Gmail belum diuji.
 - Pemeriksaan ulang 9 Desember 2026 setelah pembaruan konfigurasi OAuth: `npm run typecheck`, `npm run lint`, `npm run build`, dan `npm test` lulus (3 berkas, 12 tes). Build masih memberi peringatan ukuran chunk untuk dependensi ExcelJS dan PDF/PNG. Pemeriksaan ini tidak menguji login atau pengiriman Gmail nyata pada subdomain.
 - `npm run typecheck` — lulus.
